@@ -174,6 +174,7 @@
     S.res = bundle.resumos || null;
     S.arq = bundle.arquivos || null;
     S.pc = bundle.calendario || null;
+    S.pcs = bundle.calendarios || null;
     document.body.classList.remove('locked');
     var fu = document.getElementById('foot-upd');
     if (fu) fu.innerHTML = 'Agenda atualizada em ' + dmy(S.agenda.atualizadoEm) + '. <button class="linkbtn" data-act="sair">Sair deste aparelho</button>';
@@ -329,28 +330,32 @@
 
   /* ---------- calendário PUC Minas ---------- */
   var PCT = { feriado: 'Feriado / sem aula', recesso: 'Recesso dos professores', letivo: 'Início e fim de semestre, prazos', evento: 'Evento da PUC' };
-  function pcList() { return (S.pc && S.pc.eventos) || []; }
+  // calendário do ano ligado ao semestre escolhido (semestres[].calendario); sem isso, o calendário original
+  function pcCal() { var a = semInfo(S.sem).calendario; return (a && S.pcs && S.pcs[a]) || S.pc; }
+  function pcList() { var c = pcCal(); return (c && c.eventos) || []; }
   function pcOn(dI) { return pcList().filter(function (e) { return dI >= e.data && dI <= (e.fim || e.data); }); }
   function pcData(e) { return e.fim ? dm(e.data) + ' a ' + dm(e.fim) : dm(e.data); }
   function pcBanner() {
-    if (!S.pc) return '';
+    var c = pcCal();
+    if (!c) return '';
     var tI = iso(today());
     var prox = pcList().filter(function (e) { return (e.fim || e.data) >= tI && e.tipo !== 'recesso'; }).slice(0, 4);
-    return '<a class="card pc-banner" href="#/puc"><div><span class="eyebrow">Em destaque</span><h2>' + esc(S.pc.titulo) + '</h2><p>Feriados, recessos, início e fim de semestre.</p></div><ul>' +
+    return '<a class="card pc-banner" href="#/puc"><div><span class="eyebrow">Em destaque</span><h2>' + esc(c.titulo) + '</h2><p>Feriados, recessos, início e fim de semestre.</p></div><ul>' +
       (prox.length ? prox.map(function (e) { return '<li class="pc-' + e.tipo + '"><b>' + pcData(e) + '</b> ' + esc(e.titulo) + '</li>'; }).join('') : '<li>Calendário do ano encerrado.</li>') +
       '</ul><span class="go">Ver o calendário do ano →</span></a>';
   }
   function vPuc() {
-    if (!S.pc) return '<div class="page"><div class="card empty">Calendário ainda não publicado.</div></div>';
+    var c = pcCal();
+    if (!c) return '<div class="page"><div class="card empty">Calendário ainda não publicado.</div></div>';
     var tI = iso(today()), byM = {};
     pcList().forEach(function (e) { var m = +e.data.slice(5, 7) - 1; (byM[m] = byM[m] || []).push(e); });
-    var h = '<div class="page"><div class="head"><span class="eyebrow">PUC Minas · ' + S.pc.ano + '</span><h1>Calendário acadêmico</h1><hr class="rule"><p class="lead">' + esc(S.pc.obs || '') + '</p>' +
-      '<div class="bar">' + (arqInfo('cronograma-globais-1sem') ? '<button class="btn primary" data-arq="cronograma-globais-1sem">Cronograma de globais 1° semestre (PDF)</button>' : '') + '<a class="btn primary" href="' + esc(S.pc.fonte) + '" target="_blank" rel="noopener">Abrir o PDF oficial da PUC</a><a class="btn" href="' + esc(S.pc.pagina) + '" target="_blank" rel="noopener">Página do calendário</a></div></div>';
+    var h = '<div class="page"><div class="head"><span class="eyebrow">PUC Minas · ' + c.ano + '</span><h1>Calendário acadêmico</h1><hr class="rule"><p class="lead">' + esc(c.obs || '') + '</p>' +
+      '<div class="bar">' + (S.pc && c.ano === S.pc.ano && arqInfo('cronograma-globais-1sem') ? '<button class="btn primary" data-arq="cronograma-globais-1sem">Cronograma de globais 1° semestre (PDF)</button>' : '') + '<a class="btn primary" href="' + esc(c.fonte) + '" target="_blank" rel="noopener">Abrir o PDF oficial da PUC</a><a class="btn" href="' + esc(c.pagina) + '" target="_blank" rel="noopener">Página do calendário</a></div></div>';
     h += '<div class="legend pc-legend">' + Object.keys(PCT).map(function (k) { return '<span class="pc-' + k + '"><i></i>' + PCT[k] + '</span>'; }).join('') + '</div>';
     h += '<div class="pc-grid">';
     for (var m = 0; m < 12; m++) {
       var L = byM[m] || [];
-      h += '<section class="card pc-mes' + ((S.pc.ano + '-' + String(m + 1).padStart(2, '0')) === tI.slice(0, 7) ? ' atual' : '') + '"><h3>' + MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + '</h3><ul>' +
+      h += '<section class="card pc-mes' + ((c.ano + '-' + String(m + 1).padStart(2, '0')) === tI.slice(0, 7) ? ' atual' : '') + '"><h3>' + MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + '</h3><ul>' +
         (L.length ? L.map(function (e) { var past = (e.fim || e.data) < tI; return '<li class="pc-' + e.tipo + (past ? ' past' : '') + '"><b>' + pcData(e) + '</b><span>' + esc(e.titulo) + '</span></li>'; }).join('') : '<li class="vazio">Sem datas especiais.</li>') + '</ul></section>';
     }
     return h + '</div></div>';
@@ -366,7 +371,7 @@
     var nNotas = 0, nPerg = 0, nMat = 0;
     ORDER.forEach(function (s) { var d = discInfo(s); nNotas += d.notas || 0; nPerg += d.perguntas || 0; nMat += countMat(s); });
     var h = '<div class="page"><div class="head"><span class="eyebrow">Turma de Direito · PUC Minas</span><h1>Direito</h1><hr class="rule"><p class="lead">Hoje é ' + WD[t.getDay()] + ', ' + dmy(iso(t)) + '. Escolha o semestre e um dos espaços.</p></div>' + semBar();
-    if (!ORDER.length) return h + '<div class="card empty sem-empty"><h2>' + esc(semInfo(S.sem).nome) + '</h2><p>Este semestre ainda não começou. Quando as disciplinas chegarem, vamos programar juntos a agenda, as anotações, os resumos e os materiais deste semestre.</p><button class="btn primary" data-sem="' + (semList().filter(function (x) { return x.status === 'atual'; })[0] || { id: 1 }).id + '">Voltar ao semestre atual</button></div></div>';
+    if (!ORDER.length) return h + pcBanner() + '<div class="card empty sem-empty"><h2>' + esc(semInfo(S.sem).nome) + '</h2><p>Este semestre ainda não começou. Quando as disciplinas chegarem, vamos programar juntos a agenda, as anotações, os resumos e os materiais deste semestre.</p><button class="btn primary" data-sem="' + (semList().filter(function (x) { return x.status === 'atual'; })[0] || { id: 1 }).id + '">Voltar ao semestre atual</button></div></div>';
     h += pcBanner();
     h += '<div class="spaces">';
     h += '<a class="card space sp-agenda" href="#/agenda"><span class="eyebrow">Espaço 1</span><h2>Agenda</h2><p>Calendário, provas, trabalhos, avaliações globais e avisos para o WhatsApp.</p><ul>' +
