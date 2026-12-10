@@ -325,8 +325,13 @@ function cur() {
   const t = T(curT); if (!t) return null;
   const id = sid(TODAY, t.id);
   if (!sessions[id]) sessions[id] = newSession(t);
-  else if (JSON.stringify(sessions[id].exs) !== JSON.stringify(t.ex.map(x => x.e))) sessions[id] = syncSession(sessions[id], t);
+  else if (JSON.stringify(sessions[id].exs) !== JSON.stringify(t.ex.map(x => x.e)) && !hasData(sessions[id])) sessions[id] = syncSession(sessions[id], t);
   return sessions[id];
+}
+// a session already being filled keeps its own exercises, even if the ficha changes meanwhile
+const hasData = s => Object.values(s.sets || {}).some(a => a.some(x => x.ok || (x.kg !== "" && x.kg != null)));
+function rowsOf(s, t) {
+  return (s.exs || []).map((e, i) => t.ex.find(x => x.e === e) || { e, s: ex(e).bi ? Math.ceil((s.sets[i] || []).length / 2) : (s.sets[i] || []).length, r: ((s.sets[i] || [])[0] || {}).reps || 8, x: "" });
 }
 const anyDone = s => s && (s.finished || Object.values(s.sets || {}).some(a => a.some(x => x.ok)) || (s.cardio && s.cardio.ok));
 const exDone = (s, i) => { const a = (s.sets || {})[i] || []; return a.length > 0 && a.every(x => x.ok); };
@@ -390,11 +395,11 @@ function renderHoje() {
     v.innerHTML = html + `<div class="hero"><div><span class="tag">Fim de semana</span><h2>Cardio longo</h2><p>Caminhada, bike ou aula. Meta de 1 hora.</p></div><div class="ring">${ring(s.cardio.ok ? 1 : 0)}<b>${s.cardio.ok ? "✓" : "0"}<small>${s.cardio.ok ? "feito" : "de 1"}</small></b></div></div>` + cardioHTML(s, "Cardio", "tempo total") + `<button class="cta" data-act="finish">${s.finished ? "Concluído ✓" : "Concluir"}</button>`;
     return;
   }
-  const t = T(curT), s = cur();
-  const done = t.ex.filter((x, i) => exDone(s, i)).length, tot = t.ex.length;
+  const t = T(curT), s = cur(), R = rowsOf(s, t);
+  const done = R.filter((x, i) => exDone(s, i)).length, tot = R.length;
   html += `<div class="hero"><div><span class="tag">${t.id === sug ? "Sugerido para hoje" : "Treino " + esc(t.l)}</span><h2>${esc(t.t)}</h2><p>${tot} exercícios · cardio ${esc(t.cardio || 20)} min</p></div>
     <div class="ring">${ring(tot ? done / tot : 0)}<b>${done}<small>de ${tot}</small></b></div></div>`;
-  html += t.ex.map((x, i) => {
+  html += R.map((x, i) => {
     const e = ex(x.e), prev = lastOf(t.id, x.e), bi = isBi(x);
     return `<div class="ex ${exDone(s, i) ? "done" : ""}"><div class="exh">${imgTag(e, "thumb")}<div class="tt"><h3>${esc(e.n)}</h3><div class="sr">${x.s}x${x.r}${x.x ? " " + esc(x.x) : ""}</div></div><button class="qi" data-info="${esc(x.e)}" aria-label="Como fazer">?</button></div>
       <div class="sets">${(s.sets[i] || []).map((r, j) => `<div class="set"><div class="n" style="${bi ? "font-size:12px" : ""}">${bi ? (j % 2 ? "Abd " : "Adu ") + (Math.floor(j / 2) + 1) + "ª" : j + 1 + "ª"}</div>
@@ -801,7 +806,7 @@ document.addEventListener("click", async ev => {
     const s = curT === "W" ? sessions[sid(TODAY, "W")] : cur();
     if (a.ck === "cardio") s.cardio.ok = !s.cardio.ok;
     else { const [i, j] = a.ck.split(".").map(Number); const r = s.sets[i][j]; r.ok = !r.ok;
-      if (r.ok) { if (!r.kg) { const inp = document.querySelector(`[data-k="${i}.${j}.kg"]`); if (inp && inp.placeholder) r.kg = inp.placeholder; } const x = T(curT).ex[i]; if (!isBi(x) || j % 2) startTimer(90); } }
+      if (r.ok) { if (!r.kg) { const inp = document.querySelector(`[data-k="${i}.${j}.kg"]`); if (inp && inp.placeholder) r.kg = inp.placeholder; } const x = rowsOf(s, T(curT))[i]; if (!isBi(x) || j % 2) startTimer(90); } }
     touch(sid(TODAY, curT)); return renderHoje();
   }
   switch (a.act) {
