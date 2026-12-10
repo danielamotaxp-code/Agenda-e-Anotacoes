@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="claude:search" content="Registra pesagens de peso corporal com gráfico. Tem tema claro e escuro à escolha, busca de exercícios novos pelo nome e criação da apostila em PDF de cada perfil. App de treino de academia com perfis para cada pessoa da casa. Cada perfil cadastra suas fichas de treino, escolhe exercícios ilustrados de uma biblioteca ou cria os próprios com foto, marca séries, cargas e repetições no dia, usa cronômetro de descanso e acompanha a evolução. Gera a apostila do perfil com as fichas e o passo a passo. Visual escuro e premium, como um workout tracker ou diário de treino.">
+<meta name="claude:search" content="Aba Corpo com bioimpedância e fotos de evolução antes e depois. Registra pesagens de peso corporal com gráfico. Tem tema claro e escuro à escolha, busca de exercícios novos pelo nome e criação da apostila em PDF de cada perfil. App de treino de academia com perfis para cada pessoa da casa. Cada perfil cadastra suas fichas de treino, escolhe exercícios ilustrados de uma biblioteca ou cria os próprios com foto, marca séries, cargas e repetições no dia, usa cronômetro de descanso e acompanha a evolução. Gera a apostila do perfil com as fichas e o passo a passo. Visual escuro e premium, como um workout tracker ou diário de treino.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -161,6 +161,7 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
 .hist .tt{flex:1}.hist .tt b{font-size:15px}.hist .tt div{font-size:13px;color:var(--mut)}
 .hist button{border:1px solid var(--line);background:var(--card2);color:var(--gold);font-weight:700;border-radius:12px;padding:8px 12px;min-height:42px}
 </style>
+<section class="view" id="v-corpo"></section>
 <section class="view" id="v-hist"></section>
 
 <style>
@@ -190,8 +191,8 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
 </main>
 
 <style>
-.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:660px;margin:0 auto;background:var(--navbg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;z-index:20;box-shadow:var(--shadow)}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:54px;justify-content:center;border-radius:18px}
+.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:660px;margin:0 auto;background:var(--navbg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:5px;z-index:20;box-shadow:var(--shadow)}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:0;font-weight:600;color:var(--mut);min-height:54px;justify-content:center;border-radius:18px}
 .nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav button.on{color:var(--ink);background:var(--soft)}.nav button.on svg{stroke:var(--gold)}
 .sheet{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:flex-end;justify-content:center}
@@ -247,6 +248,31 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
 .wrow small{display:block;color:var(--mut);font-size:12px;font-weight:500}
 .wv{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wv small.dn{color:var(--ok)}.wv small.up{color:var(--rose)}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.bm{background:var(--bg2);border-radius:14px;padding:10px 12px}
+.bm span{display:block;font-size:12px;color:var(--mut)}
+.bm b{display:block;font-family:"Plus Jakarta Sans";font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.bm b small{font-size:12px;color:var(--mut);font-weight:600}
+.bm i{display:block;font-style:normal;font-size:11.5px;color:var(--mut)}
+.bm i.gd{color:var(--ok)}.bm i.bd{color:var(--rose)}
+.bform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.angs{display:flex;gap:6px;margin:10px 0}
+.angs button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-weight:700;font-size:13px}
+.angs button.on{border-color:var(--gold);color:var(--gold)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cmp select{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 8px;font-size:14px;margin-bottom:6px}
+.cimg{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--bg2);display:flex;align-items:center;justify-content:center}
+.phx{color:var(--mut);font-size:13px;display:flex;align-items:center;justify-content:center;background:var(--bg2)}
+.pstrip{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.pstrip button{flex:none;border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:6px;text-align:left}
+.pstrip span{display:block;font-size:12px;font-weight:700;margin:0 2px 4px}
+.pstrip div{display:flex;gap:3px}
+.pt{width:44px;height:58px;object-fit:cover;border-radius:8px}
+.pslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.slot{display:flex;flex-direction:column;gap:4px;align-items:center;cursor:pointer}
+.slot span{font-size:13px;font-weight:600}
+.simg{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1.5px dashed var(--line);font-size:26px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));white-space:nowrap;transform:translateX(-50%);background:var(--grad);color:#1a1014;border-radius:14px;padding:11px 18px;font-weight:800;z-index:60;display:none;box-shadow:var(--shadow)}
 .toast.on{display:block}
 </style>
@@ -254,6 +280,7 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
   <button data-v="hoje" class="on"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12"/></svg>Hoje</button>
   <button data-v="fichas"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fichas</button>
   <button data-v="ex"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Exercícios</button>
+  <button data-v="corpo"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M5 9h14M12 9v6M9 21l3-6 3 6"/></svg>Corpo</button>
   <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg>Evolução</button>
   <button data-v="ap"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Apostila</button>
 </nav>
@@ -308,6 +335,7 @@ let profiles = {};   // pid -> profile
 let sessions = {};   // sid -> session (current profile)
 let weights = {};    // date -> {date, kg, note, updated}
 let unsubW = null;
+let bio = {}, photos = {}, unsubB = null, unsubF = null;
 let pid = null, curT = null, view = "hoje";
 let db = null, uid = null, assets = null, mode = "local";
 let unsubS = null, pending = new Set(), saveT = null, ready = false;
@@ -385,7 +413,7 @@ async function saveCustom(e) {
 function renderTop() {
   const p = P(); const h = new Date().getHours();
   $("hello").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + (p ? ", " + p.name : "") + " · " + fmtD(TODAY, { weekday: "short", day: "numeric", month: "short" });
-  $("ttl").textContent = { hoje: "Treino de hoje", fichas: "Minhas fichas", ex: "Exercícios", hist: "Evolução", ap: "Minha apostila" }[view];
+  $("ttl").textContent = { hoje: "Treino de hoje", fichas: "Minhas fichas", ex: "Exercícios", corpo: "Meu corpo", hist: "Evolução", ap: "Minha apostila" }[view];
   $("meAv").textContent = p ? p.name.charAt(0).toUpperCase() : "+"; $("meAv").style.background = p ? p.color : "var(--grad)";
   $("meName").textContent = p ? p.name : "Criar perfil";
 }
@@ -629,7 +657,7 @@ function renderHist() {
   if (!evoSel || !exIds.includes(evoSel)) evoSel = exIds[0];
   const pts = all.filter(s => (s.exs || []).includes(evoSel)).map(s => { const a = s.sets[(s.exs || []).indexOf(evoSel)] || []; const n = a.map(x => parseFloat(String(x.kg).replace(",", "."))).filter(x => !isNaN(x)); return { d: s.date, kg: n.length ? Math.max(...n) : null }; }).filter(p => p.kg !== null).reverse().slice(-12);
   const mx = Math.max(1, ...pts.map(p => p.kg));
-  v.innerHTML = weightCard() + `<h2 class="sec">Treinos</h2><div class="stats"><div class="stat"><b class="gt">${days.filter(d => by[dkey(d)]).length}</b><span>dias nesta semana</span></div><div class="stat"><b class="gt">${all.filter(s => s.date.slice(0, 7) === TODAY.slice(0, 7)).length}</b><span>treinos no mês</span></div><div class="stat"><b class="gt">${all.length}</b><span>no total</span></div></div>
+  v.innerHTML = `<div class="stats"><div class="stat"><b class="gt">${days.filter(d => by[dkey(d)]).length}</b><span>dias nesta semana</span></div><div class="stat"><b class="gt">${all.filter(s => s.date.slice(0, 7) === TODAY.slice(0, 7)).length}</b><span>treinos no mês</span></div><div class="stat"><b class="gt">${all.length}</b><span>no total</span></div></div>
     <div class="wk">${days.map((d, i) => { const k = dkey(d), x = by[k]; return `<div>${dn[i]}<i class="${x ? "on" : ""}">${x ? esc(x.join("")) : d.getDate()}</i></div>`; }).join("")}</div>
     <h2 class="sec">Evolução de carga</h2><div class="evo">${exIds.length ? `<select id="evo" aria-label="Exercício">${exIds.map(id => `<option value="${esc(id)}" ${id === evoSel ? "selected" : ""}>${esc(ex(id).n)}</option>`).join("")}</select>` : ""}
     ${pts.length ? pts.map(p => `<div class="bar"><span>${fmtD(p.d, { day: "numeric", month: "short" })}</span><i style="width:${Math.max(4, p.kg / mx * 100)}%"></i><b>${p.kg} kg</b></div>`).join("") : '<div class="empty" style="margin-top:8px">Ainda sem cargas anotadas neste exercício.</div>'}</div>
@@ -650,7 +678,7 @@ function weightCard() {
     <div class="wbig">${fmtKg(last.kg)}<small> kg</small></div><div class="mut" style="font-size:13px">${fmtD(last.date, { day: "numeric", month: "long" })}${prev ? ` · ${sg(dPrev)} desde a anterior` : ""}</div></div>
     ${L.length > 1 ? `<div class="wdelta"><b>${sg(dAll)}</b><span>desde ${fmtD(first.date, { day: "numeric", month: "short" })}</span></div>` : ""}</div>
     ${L.length > 1 ? `<div class="wfig" id="wfig"></div>` : ""}
-    <div class="row2" style="margin-top:12px"><button class="btn" data-act="wlist">Histórico (${L.length})</button><button class="btn pri" data-act="addw">+ Nova pesagem</button></div></div>`;
+    <div class="row2" style="margin-top:12px"><button class="btn" data-act="wlist">Histórico (${L.length})</button><button class="btn pri" data-act="addw">+ Adicionar</button></div></div>`;
 }
 function drawWeight() {
   const box = $("wfig"); if (!box) return;
@@ -705,8 +733,167 @@ function subWeights() {
     const remote = {}; snap.docs.forEach(d => { remote[d.id] = JSON.parse(JSON.stringify(d.data())); });
     for (const [k, w] of Object.entries(weights)) if (!remote[k]) db.collection("profiles/" + my + "/weights").doc(k).set(w).catch(() => {});
     Object.assign(weights, remote); lsPut("w:" + my, weights);
-    if (view === "hist" && !$("sheet").classList.contains("on")) render();
+    if (view === "corpo" && !$("sheet").classList.contains("on")) render();
   }, () => {});
+}
+
+
+/* ---------- corpo: coleções por perfil ---------- */
+function subColl(name, getObj, setObj, lsKey) {
+  if (mode !== "db" || !pid) return null;
+  const my = pid;
+  return db.collection("profiles/" + my + "/" + name).onSnapshot(snap => {
+    if (my !== pid) return;
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+    const remote = {}; snap.docs.forEach(d => { remote[d.id] = JSON.parse(JSON.stringify(d.data())); });
+    const local = getObj();
+    for (const [k, v] of Object.entries(local)) if (!remote[k]) db.collection("profiles/" + my + "/" + name).doc(k).set(v).catch(() => {});
+    setObj(Object.assign(local, remote)); lsPut(lsKey + my, getObj());
+    if (view === "corpo" && !$("sheet").classList.contains("on")) render();
+  }, () => {});
+}
+function subBio() { if (unsubB) { try { unsubB(); } catch (e) {} } unsubB = subColl("bio", () => bio, v => bio = v, "b:"); }
+function subPhotos() { if (unsubF) { try { unsubF(); } catch (e) {} } unsubF = subColl("photos", () => photos, v => photos = v, "f:"); }
+async function putDoc(name, obj, key, lsKey) {
+  obj[key].updated = Date.now(); lsPut(lsKey + pid, obj);
+  if (mode === "db") { try { await db.collection("profiles/" + pid + "/" + name).doc(key).set(JSON.parse(JSON.stringify(obj[key]))); } catch (e) { toast("Salvo neste aparelho"); } }
+}
+async function delDoc(name, obj, key, lsKey) {
+  delete obj[key]; lsPut(lsKey + pid, obj);
+  if (mode === "db") { try { await db.collection("profiles/" + pid + "/" + name).doc(key).delete(); } catch (e) {} }
+}
+
+/* ---------- IndexedDB para fotos no site ---------- */
+const IDB = {
+  db: null,
+  open() { if (this.db) return Promise.resolve(this.db); return new Promise((ok, no) => { try { const r = indexedDB.open("meutreino", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(this.db = r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); },
+  async put(k, v) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction("f", "readwrite"); t.objectStore("f").put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
+  async get(k) { const d = await this.open(); return new Promise(ok => { const r = d.transaction("f").objectStore("f").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); },
+  async del(k) { const d = await this.open(); return new Promise(ok => { const t = d.transaction("f", "readwrite"); t.objectStore("f").delete(k); t.oncomplete = ok; t.onerror = ok; }); }
+};
+const photoCache = {};
+function photoSrc(ref) { if (!ref) return ""; if (ref.startsWith("idb:")) return photoCache[ref] || ""; return "/_blob/" + ref; }
+async function fillPhotos() {
+  const imgs = document.querySelectorAll("img[data-ph]");
+  for (const im of imgs) { const ref = im.dataset.ph; if (ref.startsWith("idb:")) { if (!photoCache[ref]) photoCache[ref] = await IDB.get(ref.slice(4)) || ""; im.src = photoCache[ref]; } }
+}
+function shrinkBig(file) {
+  return new Promise(res => { const u = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res({ blob: b, data: c.toDataURL("image/jpeg", .82) }), "image/jpeg", .82); };
+    im.onerror = () => res(null); im.src = u; });
+}
+
+/* ---------- bioimpedância ---------- */
+const BIO = [
+  { k: "gord", l: "Gordura corporal", u: "%", good: -1 },
+  { k: "musc", l: "Massa muscular", u: "kg", good: 1 },
+  { k: "agua", l: "Água corporal", u: "%", good: 1 },
+  { k: "visc", l: "Gordura visceral", u: "nível", good: -1 },
+  { k: "tmb", l: "Metabolismo basal", u: "kcal", good: 0 }
+];
+const bList = () => Object.values(bio).filter(b => b && b.date).sort((a, b) => a.date < b.date ? -1 : 1);
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(n) ? null : n; };
+const fmtN = (n, u) => u === "kcal" || u === "nível" ? String(Math.round(n * 10) / 10).replace(".", ",") : fmtKg(n);
+function bioCard() {
+  const L = bList();
+  if (!L.length) return `<div class="bcard"><div class="mut" style="font-size:13px;font-weight:600">Bioimpedância</div><h3 style="font-size:20px;margin:4px 0 6px">Nenhuma avaliação ainda</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Lance os números da balança de bioimpedância ou da avaliação da academia: gordura, massa muscular, água, gordura visceral e metabolismo.</p><button class="cta" data-act="addbio" style="margin:0">Lançar avaliação</button></div>`;
+  const last = L[L.length - 1];
+  const cells = BIO.map(m => {
+    const v = num(last[m.k]); if (v === null) return "";
+    const firstWith = L.find(b => num(b[m.k]) !== null); const f = num(firstWith[m.k]);
+    const d = firstWith.date !== last.date ? v - f : null;
+    const cls = d === null || d === 0 || !m.good ? "" : (d * m.good > 0 ? "gd" : "bd");
+    return `<div class="bm"><span>${m.l}</span><b>${fmtN(v, m.u)}<small> ${m.u}</small></b>${d !== null && d !== 0 ? `<i class="${cls}">${d > 0 ? "+" : "−"}${fmtN(Math.abs(d), m.u)} desde ${fmtD(firstWith.date, { day: "numeric", month: "short" })}</i>` : ""}</div>`;
+  }).join("");
+  return `<div class="bcard"><div class="wh"><div><div class="mut" style="font-size:13px;font-weight:600">Bioimpedância</div><div style="font-size:14px;margin-top:2px">${fmtD(last.date, { day: "numeric", month: "long", year: "numeric" })}</div></div></div>
+    <div class="bgrid">${cells}</div>
+    <div class="row2" style="margin-top:12px"><button class="btn" data-act="biolist">Histórico (${L.length})</button><button class="btn pri" data-act="addbio">+ Adicionar</button></div></div>`;
+}
+function openBioForm(date) {
+  const b = (date && bio[date]) || { date: TODAY };
+  const prev = bList().slice(-1)[0] || {};
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${date ? "Editar avaliação" : "Nova avaliação"}</h3>
+    <label class="lab" for="bdt">Data</label><input class="inp" id="bdt" type="date" value="${esc(b.date)}" max="${TODAY}">
+    <div class="bform">${BIO.map(m => `<div><label class="lab" for="b_${m.k}">${m.l}</label><div class="fld"><input id="b_${m.k}" inputmode="decimal" value="${esc(b[m.k] != null && b[m.k] !== "" ? String(b[m.k]).replace(".", ",") : "")}" placeholder="${prev[m.k] != null && prev[m.k] !== "" ? esc(String(prev[m.k]).replace(".", ",")) : ""}"><em>${m.u}</em></div></div>`).join("")}</div>
+    <p class="note" style="text-align:left;margin-top:8px">Preencha só o que a balança ou a avaliação mostrar. Os outros campos podem ficar vazios.</p>
+    <label class="lab" for="bnt">Observação (opcional)</label><input class="inp" id="bnt" value="${esc(b.note || "")}" placeholder="Ex.: balança da academia, em jejum">
+    <div class="row2">${date ? `<button class="btn dan" data-delbio="${esc(date)}">Excluir</button>` : ""}<button class="btn pri" data-act="savebio" data-orig="${esc(date || "")}">Salvar</button></div>`);
+}
+async function saveBio(orig) {
+  const date = $("bdt").value || TODAY; const o = { date, note: $("bnt").value.trim() }; let any = false;
+  BIO.forEach(m => { const v = num($("b_" + m.k).value); if (v !== null) { o[m.k] = v; any = true; } });
+  if (!any) return toast("Preencha pelo menos um número");
+  if (orig && orig !== date) await delDoc("bio", bio, orig, "b:");
+  bio[date] = o; await putDoc("bio", bio, date, "b:"); closeSheet(); toast("Avaliação salva"); render();
+}
+function openBioList() {
+  const L = bList().reverse();
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Avaliações</h3>
+    ${L.map(b => `<button class="wrow" data-editbio="${esc(b.date)}"><span><b>${fmtD(b.date, { day: "numeric", month: "long", year: "numeric" })}</b><small>${BIO.filter(m => num(b[m.k]) !== null).map(m => m.l.split(" ")[0] + " " + fmtN(num(b[m.k]), m.u) + (m.u === "%" ? "%" : " " + m.u)).join(" · ")}</small></span></button>`).join("")}
+    <button class="cta" data-act="addbio" style="margin-top:12px">+ Nova avaliação</button>`);
+}
+
+/* ---------- fotos de evolução ---------- */
+const ANG = [["front", "Frente"], ["side", "Lado"], ["back", "Costas"]];
+let cmpA = null, cmpB = null, cmpAng = "front";
+const fList = () => Object.values(photos).filter(f => f && f.date && ANG.some(([k]) => f[k])).sort((a, b) => a.date < b.date ? -1 : 1);
+const phImg = (ref, cls) => ref ? `<img class="${cls || ""}" data-ph="${esc(ref)}" src="${esc(photoSrc(ref))}" alt="">` : `<div class="${cls || ""} phx">sem foto</div>`;
+function photoCard() {
+  const L = fList();
+  if (!L.length) return `<div class="bcard"><div class="mut" style="font-size:13px;font-weight:600">Fotos de evolução</div><h3 style="font-size:20px;margin:4px 0 6px">Nenhuma foto ainda</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Tire fotos de frente, de lado e de costas, sempre no mesmo lugar e com a mesma luz, a cada 2 ou 4 semanas.</p><button class="cta" data-act="addph" style="margin:0">Adicionar fotos</button>${privNote()}</div>`;
+  if (!L.find(f => f.date === cmpA)) cmpA = L[0].date;
+  if (!L.find(f => f.date === cmpB)) cmpB = L[L.length - 1].date;
+  const A = photos[cmpA], B = photos[cmpB];
+  const opt = sel => L.map(f => `<option value="${esc(f.date)}" ${f.date === sel ? "selected" : ""}>${fmtD(f.date, { day: "numeric", month: "short", year: "2-digit" })}</option>`).join("");
+  return `<div class="bcard"><div class="mut" style="font-size:13px;font-weight:600">Fotos de evolução</div>
+    ${L.length > 1 ? `<div class="angs">${ANG.map(([k, l]) => `<button data-ang="${k}" class="${cmpAng === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="cmp"><div><select id="cmpA" aria-label="Antes">${opt(cmpA)}</select>${phImg(A && A[cmpAng], "cimg")}</div><div><select id="cmpB" aria-label="Depois">${opt(cmpB)}</select>${phImg(B && B[cmpAng], "cimg")}</div></div>` : `<p class="mut" style="font-size:14px;margin:6px 0 0">Com duas datas de fotos, aparece aqui o antes e depois lado a lado.</p>`}
+    <div class="pstrip">${L.slice().reverse().map(f => `<button data-editph="${esc(f.date)}"><span>${fmtD(f.date, { day: "numeric", month: "short" })}</span><div>${ANG.map(([k]) => f[k] ? phImg(f[k], "pt") : "").join("")}</div></button>`).join("")}</div>
+    <button class="cta" data-act="addph" style="margin:12px 0 0">+ Novas fotos</button>${privNote()}</div>`;
+}
+function privNote() { return `<p class="note" style="margin-top:10px">${STANDALONE ? "As fotos ficam guardadas só neste celular." : "Atenção: quem tem acesso ao app pode abrir os perfis e ver estas fotos."}</p>`; }
+let phDraft = null;
+function openPhotoForm(date) {
+  phDraft = date && photos[date] ? JSON.parse(JSON.stringify(photos[date])) : { date: TODAY };
+  phDraft.orig = date || "";
+  drawPhotoForm();
+}
+function drawPhotoForm() {
+  const d = phDraft;
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${d.orig ? "Fotos de " + fmtD(d.orig, { day: "numeric", month: "long" }) : "Novas fotos"}</h3>
+    <label class="lab" for="pdt">Data</label><input class="inp" id="pdt" type="date" value="${esc(d.date)}" max="${TODAY}">
+    <div class="pslots">${ANG.map(([k, l]) => `<label class="slot">${d[k] ? phImg(d[k], "simg") : `<div class="simg phx">+</div>`}<span>${l}</span><input type="file" accept="image/*" data-slot="${k}" hidden></label>`).join("")}</div>
+    <p class="note" style="text-align:left">Toque em cada quadro para escolher ou tirar a foto.</p>
+    <div class="row2">${d.orig ? `<button class="btn dan" data-act="delph">Excluir</button>` : ""}<button class="btn pri" data-act="saveph">Salvar fotos</button></div>`);
+  fillPhotos();
+}
+async function addSlot(k, file) {
+  const r = await shrinkBig(file); if (!r) return toast("Não consegui ler a foto");
+  phDraft.date = $("pdt").value || phDraft.date;
+  try {
+    if (assets && !STANDALONE) { const up = await assets.upload(r.blob); phDraft[k] = up.id; }
+    else { const key = "ph:" + pid + ":" + uidGen(); await IDB.put(key, r.data); photoCache["idb:" + key] = r.data; phDraft[k] = "idb:" + key; }
+  } catch (e) { return toast((e && e.message) || "Não consegui salvar a foto"); }
+  drawPhotoForm();
+}
+async function savePhotos() {
+  const d = phDraft; d.date = $("pdt").value || TODAY;
+  if (!ANG.some(([k]) => d[k])) return toast("Escolha pelo menos uma foto");
+  const orig = d.orig; delete d.orig;
+  if (orig && orig !== d.date) await delDoc("photos", photos, orig, "f:");
+  const cur0 = photos[d.date]; if (cur0 && (!orig || orig !== d.date)) ANG.forEach(([k]) => { if (!d[k] && cur0[k]) d[k] = cur0[k]; });
+  photos[d.date] = d; await putDoc("photos", photos, d.date, "f:"); cmpB = d.date; closeSheet(); toast("Fotos salvas"); render();
+}
+async function delPhotos() {
+  const d = photos[phDraft.orig]; if (!d) return closeSheet();
+  for (const [k] of ANG) { const ref = d[k]; if (!ref) continue; if (ref.startsWith("idb:")) await IDB.del(ref.slice(4)); else if (assets) { try { await assets.delete(ref); } catch (e) {} } }
+  await delDoc("photos", photos, phDraft.orig, "f:"); closeSheet(); render();
+}
+
+function renderCorpo() {
+  const v = $("v-corpo");
+  if (!P()) { v.innerHTML = '<div class="empty">Crie um perfil para acompanhar seu corpo.</div>'; return; }
+  v.innerHTML = weightCard() + `<div style="height:14px"></div>` + bioCard() + `<div style="height:14px"></div>` + photoCard();
 }
 
 /* ---------- apostila ---------- */
@@ -746,7 +933,7 @@ function confirmBox(msg, yes, fn) {
 }
 function choose(id) {
   pid = id; try { localStorage.setItem("meutreino.pid", id); } catch (e) {}
-  sessions = lsAll()["s:" + id] || {}; weights = lsAll()["w:" + id] || {}; curT = null; subSessions(); subWeights(); render();
+  sessions = lsAll()["s:" + id] || {}; weights = lsAll()["w:" + id] || {}; bio = lsAll()["b:" + id] || {}; photos = lsAll()["f:" + id] || {}; curT = null; subSessions(); subWeights(); subBio(); subPhotos(); render();
 }
 
 /* ---------- sheet / nav ---------- */
@@ -760,8 +947,8 @@ function show(vw) {
 }
 function render() {
   renderTop();
-  ({ hoje: renderHoje, fichas: renderFichas, ex: renderEx, hist: renderHist, ap: renderAp })[view]();
-  if (view === "hist") drawWeight();
+  ({ hoje: renderHoje, fichas: renderFichas, ex: renderEx, corpo: renderCorpo, hist: renderHist, ap: renderAp })[view]();
+  if (view === "corpo") { drawWeight(); fillPhotos(); }
 }
 
 /* ---------- timer ---------- */
@@ -784,7 +971,10 @@ document.addEventListener("input", ev => {
   touch(sid(TODAY, curT));
 });
 document.addEventListener("change", async ev => {
-  if (ev.target.id === "evo") { evoSel = ev.target.value; renderHist(); return drawWeight(); }
+  if (ev.target.dataset && ev.target.dataset.slot && ev.target.files[0]) return addSlot(ev.target.dataset.slot, ev.target.files[0]);
+  if (ev.target.id === "cmpA") { cmpA = ev.target.value; return render(); }
+  if (ev.target.id === "cmpB") { cmpB = ev.target.value; return render(); }
+  if (ev.target.id === "evo") { evoSel = ev.target.value; return renderHist(); }
   if (ev.target.id === "ef" && ev.target.files[0]) {
     const f = ev.target.files[0]; $("upbox").querySelector("img,.noimg").outerHTML = '<div class="noimg">…</div>';
     if (!assets) { const d = await shrink(f); if (d) { exDraft.imgData = d; $("upbox").querySelector(".noimg").outerHTML = `<img src="${d}" alt="">`; } else toast("Não consegui ler a foto"); return; }
@@ -812,6 +1002,10 @@ document.addEventListener("click", async ev => {
   if (a.rm) { readEditor(); draft.ex.splice(+a.rm, 1); return drawEditor(); }
   if (a.ai) { const term = (a.ai === "picker" ? pq : q).trim(); if (a.ai === "picker") readEditor(); return findExercise(term, a.ai); }
   if (a.editw) return openWeightForm(a.editw);
+  if (a.editbio) return openBioForm(a.editbio);
+  if (a.delbio) return confirmBox("Excluir esta avaliação?", "Excluir", async () => { await delDoc("bio", bio, a.delbio, "b:"); closeSheet(); render(); });
+  if (a.editph) return openPhotoForm(a.editph);
+  if (a.ang) { cmpAng = a.ang; return render(); }
   if (a.delw) return confirmBox("Excluir esta pesagem?", "Excluir", () => delWeight(a.delw));
   if (a.pick) { picked.has(a.pick) ? picked.delete(a.pick) : picked.add(a.pick); return drawPicker(); }
   if (a.ck) {
@@ -825,6 +1019,12 @@ document.addEventListener("click", async ev => {
     case "close": return closeSheet();
     case "repick": return drawPicker();
     case "addw": return openWeightForm(null);
+    case "addbio": return openBioForm(null);
+    case "biolist": return openBioList();
+    case "savebio": return saveBio(b.dataset.orig);
+    case "addph": return openPhotoForm(null);
+    case "saveph": return savePhotos();
+    case "delph": return confirmBox("Excluir as fotos desta data?", "Excluir", delPhotos);
     case "wlist": return openWeightList();
     case "savew": return saveWeight(b.dataset.orig);
     case "mkpdf": return makePDF();
@@ -910,7 +1110,15 @@ try { pid = localStorage.getItem("meutreino.pid"); } catch (e) {}
 if (!profiles[pid]) pid = Object.keys(profiles)[0] || null;
 sessions = (pid && st["s:" + pid]) || {};
 weights = (pid && st["w:" + pid]) || {};
+bio = (pid && st["b:" + pid]) || {};
+photos = (pid && st["f:" + pid]) || {};
 setSync("Salvo neste aparelho", true);
+if (STANDALONE) { try {
+  if (!localStorage.getItem("meutreino.mig.dani5")) {
+    const dp = Object.values(profiles).find(p => norm(p.name).startsWith("dani"));
+    if (dp) { dp.treinos = template5(); dp.updated = Date.now(); lsPut("profiles", profiles); setTimeout(() => toast("Suas fichas foram trocadas para 5 dias"), 600); }
+    localStorage.setItem("meutreino.mig.dani5", "1");
+  } } catch (e) {} }
 render();
 
 function subSessions() {
@@ -939,9 +1147,11 @@ function subSessions() {
       for (const [id, r] of Object.entries(remote)) if (!profiles[id] || (profiles[id].updated || 0) <= (r.updated || 0)) profiles[id] = r;
       for (const id of Object.keys(profiles)) if (!remote[id] && ready) delete profiles[id];
       ready = true; lsPut("profiles", profiles);
-      if (!profiles[pid]) { pid = Object.keys(profiles)[0] || null; sessions = (pid && lsAll()["s:" + pid]) || {}; weights = (pid && lsAll()["w:" + pid]) || {}; }
+      if (!profiles[pid]) { pid = Object.keys(profiles)[0] || null; sessions = (pid && lsAll()["s:" + pid]) || {}; weights = (pid && lsAll()["w:" + pid]) || {}; bio = (pid && lsAll()["b:" + pid]) || {}; photos = (pid && lsAll()["f:" + pid]) || {}; }
       if (!unsubS) subSessions();
       if (!unsubW) subWeights();
+      if (!unsubB) subBio();
+      if (!unsubF) subPhotos();
       setSync("Sincronizado", true);
       if (!$("sheet").classList.contains("on") && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.k)) render();
     }, () => setSync("Sem conexão: salvo neste aparelho"));
