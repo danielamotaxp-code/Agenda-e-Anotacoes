@@ -279,6 +279,24 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
 .lock{max-width:340px;margin:30px auto;text-align:center}
 .lock .av{width:64px;height:64px;font-size:26px;margin:0 auto 12px}
 .pin{letter-spacing:12px;text-align:center;font-size:28px!important;font-weight:800}
+#gate{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:max(40px,env(safe-area-inset-top)) 20px 40px}
+#gate::before{content:"";position:fixed;inset:0;background:radial-gradient(90% 60% at 100% 0%,var(--glow),transparent 60%);pointer-events:none}
+.gbox{position:relative;width:100%;max-width:400px;text-align:center}
+.gbox h1{font-size:34px;font-weight:800;margin:10px 0 4px}
+.gbox .lab{text-align:left}
+.glogo{width:72px;height:72px;border-radius:22px;background:var(--grad);margin:20px auto 6px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.glogo span{width:40px;height:8px;border-radius:4px;background:#fff;box-shadow:-16px 0 0 -1px #fff,16px 0 0 -1px #fff}
+.gusers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.gusers button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:110px}
+.gusers .av{width:52px;height:52px;font-size:22px}
+.av.big{width:72px;height:72px;font-size:30px;margin:10px auto 0;display:flex}
+.gerr{color:var(--dan);font-weight:700}
+.gchk{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--mut);margin:12px 0}
+.gchk input{width:20px;height:20px}
+.prow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
+.prow b{flex:1}
+.prow button{border:1px solid var(--line);background:var(--bg2);border-radius:10px;min-height:38px;padding:0 10px;font-size:13px;font-weight:700}
+.prow button.dan{color:var(--dan)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));white-space:nowrap;transform:translateX(-50%);background:var(--grad);color:#1a1014;border-radius:14px;padding:11px 18px;font-weight:800;z-index:60;display:none;box-shadow:var(--shadow)}
 .toast.on{display:block}
 </style>
@@ -298,6 +316,7 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
 {
 const BUILTIN = [{"l": "A", "t": "Quadríceps e panturrilha", "res": "6 exercícios · 3x8 · bi-set de adutora + abdutora · 20 min de cardio", "tempo": "~1h05 com cardio", "ex": [{"n": "Agachamento no Smith", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=agachamento%20no%20smith%20execu%C3%A7%C3%A3o", "p": ["Posicione a barra apoiada no trapézio (atrás do pescoço, não no osso) e destrave girando os punhos.", "Pés na largura dos ombros, um pouco à frente da barra, pontas levemente para fora.", "Desça empurrando o quadril para trás, como se fosse sentar, até as coxas ficarem paralelas ao chão.", "Suba empurrando o chão com o pé inteiro."], "d": "Joelhos seguem a direção das pontas dos pés, sem cair para dentro. Costas retas e peito aberto.", "img": "img/ex00.jpg"}, {"n": "Leg press 45°", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=leg%20press%2045%20execu%C3%A7%C3%A3o", "p": ["Sente com as costas e o quadril bem encostados no banco.", "Pés no meio da plataforma, na largura do quadril.", "Destrave e desça a plataforma dobrando os joelhos até uns 90°.", "Empurre de volta sem estender os joelhos por completo no final."], "d": "O quadril não pode descolar do banco na descida. Se descolar, diminua a amplitude.", "img": "img/ex01.jpg"}, {"n": "Agachamento búlgaro no Smith", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=agachamento%20b%C3%BAlgaro%20no%20smith", "p": ["Coloque um banco atrás do Smith e apoie o peito do pé de trás em cima dele.", "Posicione a barra no trapézio, como no agachamento, e dê um passo grande à frente com a outra perna.", "Destrave a barra e desça o joelho de trás em direção ao chão, com o tronco reto.", "Suba empurrando com o calcanhar da perna da frente."], "d": "Quanto mais longe o pé da frente, mais glúteo; mais perto, mais quadríceps. No Smith a barra guia o movimento, então foque em descer reto.", "img": "img/ex02.jpg"}, {"n": "Cadeira extensora", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=cadeira%20extensora%20execu%C3%A7%C3%A3o", "p": ["Ajuste o encosto para o joelho ficar alinhado com o eixo da máquina e o rolo sobre o peito do pé.", "Segure nas alças e mantenha o quadril colado no banco.", "Estenda as pernas até ficarem retas e segure 1 segundo em cima.", "Desça devagar, controlando o peso."], "d": "Não deixe o peso bater na descida; o controle é o que trabalha o músculo.", "img": "img/ex03.jpg"}, {"n": "Bi-set: cadeira adutora + cadeira abdutora", "s": 3, "r": 8, "x": "cada", "serie": "3x8 cada", "link": "https://www.google.com/search?tbm=isch&q=cadeira%20adutora%20e%20abdutora%20execu%C3%A7%C3%A3o", "p": ["\u003cb>Adutora (parte de dentro da coxa):\u003c/b> sente com as costas apoiadas e as pernas abertas nos apoios.", "Feche as pernas apertando a parte interna das coxas e volte abrindo devagar.", "\u003cb>Abdutora (lateral do glúteo), logo em seguida, sem descanso:\u003c/b> mude os apoios para o lado de fora das pernas, com elas fechadas.", "Abra as pernas o máximo que conseguir e volte fechando devagar."], "d": "Descanse só depois das duas. Na abdutora, inclinar o tronco um pouco para frente ativa mais o glúteo.", "img": "img/ex04.jpg"}, {"n": "Panturrilha sentada", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=panturrilha%20sentada%20m%C3%A1quina%20execu%C3%A7%C3%A3o", "p": ["Sente com o apoio acolchoado sobre as coxas, perto dos joelhos.", "Apoie só a ponta dos pés na plataforma, com os calcanhares para fora.", "Desça os calcanhares o máximo que conseguir, alongando a panturrilha.", "Suba na ponta dos pés o mais alto possível e segure 1 segundo."], "d": "Faça o movimento completo e devagar; panturrilha responde a amplitude, não a pressa.", "img": "img/ex05.jpg"}]}, {"l": "B", "t": "Posterior e glúteo", "res": "6 exercícios · 3x8 · 20 min de cardio", "tempo": "~1h10 com cardio", "ex": [{"n": "Elevação pélvica (hip thrust)", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=eleva%C3%A7%C3%A3o%20p%C3%A9lvica%20hip%20thrust%20barra%20execu%C3%A7%C3%A3o", "p": ["Sente no chão com a parte de cima das costas (abaixo das escápulas) apoiada num banco.", "Coloque a barra sobre o quadril, com uma almofada de proteção, e os pés no chão na largura do quadril.", "Suba o quadril até o corpo formar uma linha reta dos ombros aos joelhos, apertando bem o glúteo em cima.", "Desça controlando, sem encostar o bumbum no chão."], "d": "Queixo levemente para baixo e joelhos a 90° no topo. Se sentir mais na coxa da frente, afaste um pouco os pés.", "img": "img/ex06.jpg"}, {"n": "Agachamento sumô", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=agachamento%20sum%C3%B4%20halter%20execu%C3%A7%C3%A3o", "p": ["Pés bem afastados (mais que a largura dos ombros), pontas viradas para fora.", "Segure um halter ou kettlebell com as duas mãos, entre as pernas.", "Desça mantendo o tronco reto e os joelhos abrindo na direção das pontas dos pés.", "Suba apertando o glúteo e a parte interna das coxas."], "d": "Trabalha principalmente glúteo e adutores. Não deixe os joelhos fecharem na subida.", "img": "img/ex07.jpg"}, {"n": "Cadeira flexora", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=cadeira%20flexora%20execu%C3%A7%C3%A3o", "p": ["Ajuste a máquina para o joelho ficar alinhado com o eixo e o rolo logo acima do calcanhar.", "Prenda as coxas com o apoio de cima e segure nas alças.", "Dobre os joelhos puxando o rolo para baixo até onde conseguir.", "Volte devagar, sem deixar o peso bater."], "d": "Mantenha o quadril colado no banco durante todo o movimento.", "img": "img/ex08.jpg"}, {"n": "Glúteo coice na polia (kickback)", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=gl%C3%BAteo%20coice%20na%20polia%20execu%C3%A7%C3%A3o", "p": ["Prenda a tornozeleira no tornozelo e na polia baixa.", "De frente para a máquina, segure no apoio e incline levemente o tronco.", "Leve a perna para trás, com o joelho levemente dobrado, até sentir o glúteo contrair.", "Volte devagar, sem deixar o peso encostar."], "d": "Não arqueie a lombar para levar a perna mais alto. O movimento vem do quadril.", "img": "img/ex09.jpg"}, {"n": "Abdução de quadril na polia", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=abdu%C3%A7%C3%A3o%20de%20quadril%20na%20polia%20em%20p%C3%A9", "p": ["Tornozeleira na perna de fora, polia baixa ao lado do corpo.", "De lado para a máquina, segure no apoio com a mão mais próxima.", "Leve a perna para o lado, afastando da máquina, sem girar o quadril.", "Volte devagar, cruzando levemente à frente da perna de apoio."], "d": "A ponta do pé fica para frente (ou levemente para baixo), nunca virada para cima.", "img": "img/ex10.jpg"}, {"n": "Abdução de quadril deitada", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=abdu%C3%A7%C3%A3o%20de%20quadril%20deitada%20de%20lado", "p": ["Deite de lado no tapete, com o corpo alinhado e a cabeça apoiada no braço.", "Perna de baixo levemente dobrada para dar estabilidade.", "Suba a perna de cima esticada, até mais ou menos 45°.", "Desça devagar sem encostar na outra perna."], "d": "Para deixar mais difícil, use caneleira. O quadril não deve rolar para trás.", "img": "img/ex11.jpg"}]}, {"l": "C", "t": "Costas e bíceps", "res": "6 exercícios · 3x8 · 20 min de cardio", "tempo": "~55 min com cardio", "ex": [{"n": "Barra fixa assistida (Graviton)", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=barra%20fixa%20graviton%20execu%C3%A7%C3%A3o", "p": ["Escolha o contrapeso: quanto mais peso, mais a máquina ajuda.", "Suba no apoio, segure a barra com as mãos um pouco mais abertas que os ombros e apoie os joelhos na plataforma.", "Puxe o corpo para cima até o queixo passar da barra, levando os cotovelos para baixo e para trás.", "Desça devagar até os braços ficarem quase esticados."], "d": "Para evoluir até a barra sem ajuda: quando fizer 8 repetições com facilidade, diminua o contrapeso.", "img": "img/ex12.jpg"}, {"n": "Puxada frontal (puxada alta)", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=puxada%20frontal%20pulley%20execu%C3%A7%C3%A3o", "p": ["Sente com as coxas presas no apoio e segure a barra com as mãos mais abertas que os ombros.", "Incline o tronco levemente para trás e abra o peito.", "Puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.", "Volte devagar até os braços esticarem."], "d": "Pense em puxar com os cotovelos, não com as mãos. Não puxe a barra atrás da nuca.", "img": "img/ex13.jpg"}, {"n": "Remada na máquina", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=remada%20m%C3%A1quina%20sentada%20execu%C3%A7%C3%A3o", "p": ["Ajuste o banco para as pegadas ficarem na altura do meio do peito e encoste o peito no apoio.", "Segure as pegadas com os braços esticados.", "Puxe levando os cotovelos para trás, rente ao corpo, e aperte as escápulas no final.", "Volte devagar, deixando as costas alongarem."], "d": "Ombros longe das orelhas o tempo todo.", "img": "img/ex14.jpg"}, {"n": "Pulldown com barra reta", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=pulldown%20barra%20reta%20polia%20execu%C3%A7%C3%A3o", "p": ["Em pé, de frente para a polia alta, segure a barra reta com as mãos na largura dos ombros.", "Incline o tronco levemente à frente, com os braços quase esticados e cotovelos levemente dobrados.", "Puxe a barra em arco até as coxas, sem dobrar mais os cotovelos.", "Volte devagar até a barra ficar na altura da cabeça."], "d": "O movimento é dos ombros, não dos cotovelos. Se os braços dobrarem, vira tríceps.", "img": "img/ex15.jpg"}, {"n": "Rosca direta na polia", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=rosca%20direta%20na%20polia%20execu%C3%A7%C3%A3o", "p": ["De frente para a polia baixa, segure a barra com as palmas para cima, na largura dos ombros.", "Cotovelos colados nas laterais do corpo.", "Suba a barra dobrando os cotovelos até perto dos ombros.", "Desça devagar até esticar os braços."], "d": "Não balance o tronco para ajudar. Se precisar, a carga está pesada demais.", "img": "img/ex16.jpg"}, {"n": "Rosca Scott com halter", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=rosca%20scott%20com%20halter%20execu%C3%A7%C3%A3o", "p": ["Sente no banco Scott com a parte de trás do braço toda apoiada na almofada.", "Segure o halter com a palma para cima e o braço quase esticado.", "Suba o halter dobrando o cotovelo até perto do ombro.", "Desça devagar, sem travar o cotovelo lá embaixo."], "d": "A descida lenta é a parte mais importante. O braço nunca sai da almofada.", "img": "img/ex17.jpg"}]}, {"l": "D", "t": "Ombro, tríceps e abdômen", "res": "8 exercícios · 5 de 3x8 e 3 de abdômen 3x15 no tapete · 20 min de cardio", "tempo": "~1h com cardio", "ex": [{"n": "Elevação lateral na polia", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=eleva%C3%A7%C3%A3o%20lateral%20na%20polia%20execu%C3%A7%C3%A3o", "p": ["De lado para a polia baixa, segure o pegador com a mão de fora (o cabo passa na frente do corpo).", "Braço levemente dobrado, tronco reto.", "Eleve o braço para o lado até a altura do ombro.", "Desça devagar."], "d": "O cotovelo lidera o movimento e não passa da altura do ombro. Faça um braço de cada vez.", "img": "img/ex18.jpg"}, {"n": "Crucifixo inverso com halteres", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=crucifixo%20inverso%20com%20halteres%20em%20p%C3%A9", "p": ["Em pé, com a testa ou o peito apoiado na parede (ou o tronco inclinado à frente), um halter em cada mão.", "Braços pendurados à frente, cotovelos levemente dobrados.", "Abra os braços para os lados até a altura dos ombros, apertando a parte de trás do ombro.", "Desça devagar."], "d": "Use pouco peso. O foco é a parte de trás do ombro, não as costas.", "img": "img/ex19.jpg"}, {"n": "Desenvolvimento com halteres", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=desenvolvimento%20com%20halteres%20sentado", "p": ["Sente num banco com encosto reto, um halter em cada mão na altura dos ombros, palmas para frente.", "Costas bem apoiadas e abdômen firme.", "Empurre os halteres para cima até quase esticar os braços.", "Desça devagar até a altura das orelhas."], "d": "Não arqueie a lombar para empurrar. Se isso acontecer, diminua a carga.", "img": "img/ex20.jpg"}, {"n": "Tríceps corda", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=tr%C3%ADceps%20corda%20polia%20execu%C3%A7%C3%A3o", "p": ["De frente para a polia alta, segure a corda com as palmas viradas uma para a outra.", "Cotovelos colados no corpo e dobrados a 90°.", "Empurre a corda para baixo até esticar os braços, abrindo as pontas no final.", "Volte devagar até os 90°, sem mexer os cotovelos."], "d": "Só o antebraço se move. Os cotovelos ficam parados ao lado do corpo.", "img": "img/ex21.jpg"}, {"n": "Tríceps testa", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=tr%C3%ADceps%20testa%20barra%20w%20execu%C3%A7%C3%A3o", "p": ["Deite no banco segurando uma barra W (ou halteres) com os braços esticados acima do peito.", "Dobre só os cotovelos, descendo a barra em direção à testa.", "Estenda os braços de volta à posição inicial."], "d": "Os cotovelos apontam para o teto e não abrem para os lados. Comece com carga leve.", "img": "img/ex22.jpg"}, {"n": "Abdominal supra", "s": 3, "r": 15, "x": "", "serie": "3x15", "link": "https://www.google.com/search?tbm=isch&q=abdominal%20supra%20execu%C3%A7%C3%A3o", "p": ["Deite de costas no tapete, joelhos dobrados e pés no chão.", "Mãos atrás da cabeça (sem puxar o pescoço) ou cruzadas no peito.", "Suba o tronco tirando as escápulas do chão, contraindo o abdômen.", "Desça devagar sem relaxar por completo."], "d": "Solte o ar ao subir. Olhe para o teto, não para os joelhos.", "img": "img/ex23.jpg"}, {"n": "Abdominal remador", "s": 3, "r": 15, "x": "", "serie": "3x15", "link": "https://www.google.com/search?tbm=isch&q=abdominal%20remador%20execu%C3%A7%C3%A3o", "p": ["Sente no tapete com as pernas esticadas e o tronco levemente inclinado para trás, apoiada nas mãos ou com os braços à frente.", "Encolha: traga os joelhos em direção ao peito e, ao mesmo tempo, aproxime o tronco.", "Estique: afaste as pernas e incline o tronco para trás, sem encostar os pés no chão."], "d": "Mantenha o abdômen contraído o tempo todo. Se doer a lombar, apoie as mãos no chão.", "img": "img/ex24.jpg"}, {"n": "Russian twist com peso", "s": 3, "r": 15, "x": "cada lado", "serie": "3x15 cada lado", "link": "https://www.google.com/search?tbm=isch&q=russian%20twist%20com%20peso%20execu%C3%A7%C3%A3o", "p": ["Sente no tapete com os joelhos dobrados e o tronco inclinado para trás, uns 45°.", "Segure uma anilha, halter ou bola com as duas mãos na frente do corpo.", "Gire o tronco levando o peso para um lado, perto do quadril, e depois para o outro."], "d": "Para ficar mais difícil, tire os pés do chão. Quem gira é o tronco, não só os braços.", "img": "img/ex25.jpg"}]}];
 const STANDALONE = /github\.io$/.test(location.hostname) || location.protocol === "file:" || location.hostname === "localhost";
+const GHMODE = STANDALONE && !/[?&]local\b/.test(location.search);
 const pad = n => String(n).padStart(2, "0");
 const dkey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const parseD = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -859,7 +878,7 @@ function photoCard() {
     <div class="pstrip">${L.slice().reverse().map(f => `<button data-editph="${esc(f.date)}"><span>${fmtD(f.date, { day: "numeric", month: "short" })}</span><div>${ANG.map(([k]) => f[k] ? phImg(f[k], "pt") : "").join("")}</div></button>`).join("")}</div>
     <button class="cta" data-act="addph" style="margin:12px 0 0">+ Novas fotos</button>${privNote()}</div>`;
 }
-function privNote() { return `<p class="note" style="margin-top:10px">${STANDALONE ? "As fotos ficam guardadas só neste celular." : "Atenção: quem tem acesso ao app pode abrir os perfis e ver estas fotos."}</p>`; }
+function privNote() { return `<p class="note" style="margin-top:10px">${GHMODE ? "As fotos ficam guardadas só neste aparelho (são pesadas demais para a nuvem)." : STANDALONE ? "As fotos ficam guardadas só neste celular." : "Atenção: quem tem acesso ao app pode abrir os perfis e ver estas fotos."}</p>`; }
 let phDraft = null;
 function openPhotoForm(date) {
   phDraft = date && photos[date] ? JSON.parse(JSON.stringify(photos[date])) : { date: TODAY };
@@ -917,6 +936,7 @@ function renderAp() {
 
 /* ---------- profiles ---------- */
 function openProfiles() {
+  if (GHMODE) { if (G.me) openGhProfile(); return; }
   const list = Object.values(profiles).sort((a, b) => (a.created || 0) - (b.created || 0));
   sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Perfis</h3>
     <div class="plist">${list.map(p => `<button class="pr ${p.id === pid ? "on" : ""}" data-prof="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><b>${esc(p.name)}</b><span class="mut" style="font-size:13px">${p.pin ? "com senha · " : ""}${(p.treinos || []).length} fichas</span></button>`).join("") || '<p class="mut">Nenhum perfil ainda.</p>'}</div>
@@ -932,11 +952,11 @@ function openProfileForm(edit) {
   const d = pDraft;
   sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${d.isNew ? "Novo perfil" : "Editar perfil"}</h3>
     <label class="lab" for="pnm">Nome</label><input class="inp" id="pnm" value="${esc(d.name)}" placeholder="Ex.: Dani">
-    <label class="lab" for="ppin">${d.pin ? "Trocar senha (deixe vazio para manter)" : "Senha (opcional, só números)"}</label><input class="inp" id="ppin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Ex.: 4 números">
-    ${d.pin ? `<button class="btn" style="width:100%;margin-top:8px" data-act="nopin">Remover senha</button>` : ""}
+    ${GHMODE ? "" : `<label class="lab" for="ppin">${d.pin ? "Trocar senha (deixe vazio para manter)" : "Senha (opcional, só números)"}</label><input class="inp" id="ppin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Ex.: 4 números">
+    ${d.pin ? `<button class="btn" style="width:100%;margin-top:8px" data-act="nopin">Remover senha</button>` : ""}`}
     <label class="lab">Cor</label><div class="colors">${COLORS.map(c => `<button data-col="${c}" class="${c === d.color ? "on" : ""}" style="background:${c}" aria-label="Cor"></button>`).join("")}</div>
     ${d.isNew ? `<label class="lab">Começar com</label><div class="opt"><button data-start="modelo5" class="${d.start === "modelo5" ? "on" : ""}">5 dias (A a E)</button><button data-start="modelo" class="${d.start === "modelo" ? "on" : ""}">4 dias (A a D)</button><button data-start="vazio" class="${d.start === "vazio" ? "on" : ""}">Sem fichas</button></div>` : ""}
-    <div class="row2">${d.isNew ? "" : '<button class="btn dan" data-act="delprof">Excluir perfil</button>'}<button class="btn pri" data-act="saveprof">Salvar</button></div>`);
+    <div class="row2">${d.isNew || GHMODE ? "" : '<button class="btn dan" data-act="delprof">Excluir perfil</button>'}<button class="btn pri" data-act="saveprof">Salvar</button></div>`);
 }
 function confirmBox(msg, yes, fn) {
   sheet(`<div class="grab"></div><h3>${esc(msg)}</h3><p class="mut">Não dá para desfazer.</p><div class="row2"><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="yes">${esc(yes)}</button></div>`);
@@ -954,7 +974,9 @@ async function hashPin(id, pin) {
   catch (e) { let h = 0; for (const c of b) h = (h * 31 + c) | 0; return "x" + h; }
 }
 const okKey = id => "meutreino.ok." + id;
-function unlocked(id) { const p = profiles[id]; if (!p || !p.pin) return true; try { return localStorage.getItem(okKey(id)) === p.pin; } catch (e) { return false; } }
+function unlocked(id) { if (GHMODE) return true;
+  return unlocked0(id); }
+function unlocked0(id) { const p = profiles[id]; if (!p || !p.pin) return true; try { return localStorage.getItem(okKey(id)) === p.pin; } catch (e) { return false; } }
 function lockScreen() {
   const p = P();
   return `<div class="lock"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><h2 style="font-size:24px">${esc(p.name)}</h2><p class="mut">Perfil protegido por senha.</p>
@@ -1037,6 +1059,16 @@ document.addEventListener("click", async ev => {
   if (a.ai) { const term = (a.ai === "picker" ? pq : q).trim(); if (a.ai === "picker") readEditor(); return findExercise(term, a.ai); }
   if (a.addset) { const s0 = cur(), arr = s0.sets[a.addset]; const last = arr[arr.length - 1] || { reps: 8, kg: "" }; arr.push({ kg: "", reps: last.reps, ok: false }); touch(sid(TODAY, curT)); return renderHoje(); }
   if (a.popset) { const s0 = cur(); s0.sets[a.popset].pop(); touch(sid(TODAY, curT)); return renderHoje(); }
+  if (a.guser) return gatePass(a.guser);
+  if (a.gback) return gateUsers();
+  if (a.glogin) return ghLogin(a.glogin);
+  if (a.gsetup) return ghSetup();
+  if (a.gretry) return ghBoot();
+  if (a.gpass) return openResetPass(G.me);
+  if (a.preset) return openResetPass(a.preset);
+  if (a.rpsave) return resetPass(a.rpsave);
+  if (a.npstart) { npStart = a.npstart; document.querySelectorAll("[data-npstart]").forEach(x => x.classList.toggle("on", x === b)); return; }
+  if (a.prem) { const u = G.cofre.users[a.prem]; return confirmBox("Remover " + u.name + "?", "Remover", async () => { delete G.cofre.users[a.prem]; G.cofre.removed = [...(G.cofre.removed || []), a.prem]; if (await saveCofre()) { delete G.cofre.removed; openPeople(); } }); }
   if (a.editw) return openWeightForm(a.editw);
   if (a.editbio) return openBioForm(a.editbio);
   if (a.delbio) return confirmBox("Excluir esta avaliação?", "Excluir", async () => { await delDoc("bio", bio, a.delbio, "b:"); closeSheet(); render(); });
@@ -1090,10 +1122,10 @@ document.addEventListener("click", async ev => {
     case "editprof": return openProfileForm(true);
     case "saveprof": {
       const d = pDraft; d.name = $("pnm").value.trim(); if (!d.name) return toast("Escreva um nome");
-      const np = $("ppin").value.trim(); if (np) { if (!/^\d{4,8}$/.test(np)) return toast("Use de 4 a 8 números na senha"); d.pin = await hashPin(d.id, np); try { localStorage.setItem(okKey(d.id), d.pin); } catch (e) {} }
+      const np = $("ppin") ? $("ppin").value.trim() : ""; if (np) { if (!/^\d{4,8}$/.test(np)) return toast("Use de 4 a 8 números na senha"); d.pin = await hashPin(d.id, np); try { localStorage.setItem(okKey(d.id), d.pin); } catch (e) {} }
       if (d.isNew && d.start === "modelo") d.treinos = template();
       if (d.isNew && d.start === "modelo5") d.treinos = template5();
-      delete d.isNew; delete d.start; await saveProfile(d); closeSheet(); toast("Perfil salvo"); return choose(d.id);
+      delete d.isNew; delete d.start; await saveProfile(d); closeSheet(); toast("Perfil salvo"); if (GHMODE) return render(); return choose(d.id);
     }
     case "delprof": return confirmBox("Excluir o perfil " + P().name + "?", "Excluir", async () => {
       const id = pid; delete profiles[id]; lsPut("profiles", profiles);
@@ -1101,6 +1133,10 @@ document.addEventListener("click", async ev => {
       pid = null; closeSheet(); const n = Object.keys(profiles)[0]; n ? choose(n) : render();
     });
     case "import": return importOld();
+    case "people": return openPeople();
+    case "addperson": return addPerson();
+    case "ghlogout": return ghLogout();
+    case "legacy": closeSheet(); return importLegacy(false);
     case "unlock": return tryUnlock();
     case "profs": return openProfiles();
     case "nopin": { const p = P(); delete p.pin; await saveProfile(p); closeSheet(); toast("Senha removida"); return render(); }
@@ -1116,7 +1152,7 @@ function openProfileFormKeep() {
   document.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x.dataset.col === keep.color));
   document.querySelectorAll("[data-start]").forEach(x => x.classList.toggle("on", x.dataset.start === keep.start));
 }
-document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheet(); if (ev.key === "Enter" && ev.target.id === "pinIn") tryUnlock(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheet(); if (ev.key === "Enter" && ev.target.id === "pinIn") tryUnlock(); if (ev.key === "Enter" && ev.target.id === "gpw") { const bt = document.querySelector("[data-glogin]"); if (bt) bt.click(); } });
 
 /* ---------- import from v1 ---------- */
 async function importOld() {
@@ -1145,8 +1181,280 @@ function applyTheme() { document.documentElement.dataset.mode = theme; $("thmIc"
 function setTheme(t) { theme = t; try { localStorage.setItem("meutreino.theme", t); } catch (e) {} applyTheme(); }
 applyTheme();
 
+
+/* ================= nuvem no GitHub (site) ================= */
+const GH = { owner: "danielamotaxp-code", repo: "Agenda-e-Anotacoes", branch: "treino-dados", api: "https://api.github.com" };
+const G = { cofre: null, cofreSha: null, K: null, token: null, me: null, data: null, sha: null, lib: {}, libSha: null, ls: [], dirty: false, libDirty: false, saving: false, saveT: null };
+const b64 = u8 => { let s = ""; const a = new Uint8Array(u8); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const utf8b64 = str => b64(new TextEncoder().encode(str));
+const b64utf8 = t => new TextDecoder().decode(unb64(t.replace(/\n/g, "")));
+async function kdf(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(salt), iterations: 200000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function enc(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj))); return { iv: b64(iv), ct: b64(ct) }; }
+async function dec(key, box) { const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, key, unb64(box.ct)); return JSON.parse(new TextDecoder().decode(pt)); }
+const rnd = n => b64(crypto.getRandomValues(new Uint8Array(n)));
+async function importK(raw) { return crypto.subtle.importKey("raw", unb64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]); }
+async function ghReq(method, path, body, auth) {
+  const h = { Accept: "application/vnd.github+json" }; if (auth && G.token) h.Authorization = "Bearer " + G.token;
+  const url = GH.api + "/repos/" + GH.owner + "/" + GH.repo + "/contents/" + path + (method === "GET" ? "?ref=" + GH.branch + "&t=" + Date.now() : "");
+  const r = await fetch(url, { method, headers: body ? { ...h, "Content-Type": "application/json" } : h, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+  return r;
+}
+async function ghGet(path, auth) { const r = await ghReq("GET", path, null, auth); if (r.status === 404) return null; if (!r.ok) throw new Error("GitHub " + r.status); const j = await r.json(); return { sha: j.sha, obj: JSON.parse(b64utf8(j.content)) }; }
+async function ghPut(path, obj, sha, msg) {
+  const r = await ghReq("PUT", path, { message: msg, branch: GH.branch, content: utf8b64(JSON.stringify(obj)), ...(sha ? { sha } : {}) }, true);
+  if (r.status === 409 || r.status === 422) { const e = new Error("conflito"); e.conflict = true; throw e; }
+  if (!r.ok) { const e = new Error(r.status === 401 || r.status === 403 ? "A chave do GitHub não tem permissão ou expirou." : "GitHub " + r.status); e.status = r.status; throw e; }
+  return (await r.json()).content.sha;
+}
+const fileOf = id => "u/" + id + ".json";
+
+/* ----- tela de entrada ----- */
+function gate(html) { let g = $("gate"); if (!g) { g = document.createElement("div"); g.id = "gate"; document.body.appendChild(g); } g.innerHTML = `<div class="gbox">${html}</div>`; g.style.display = "flex"; }
+function ungate() { const g = $("gate"); if (g) g.style.display = "none"; }
+function gateHead(sub) { return `<div class="glogo"><span></span></div><h1>Meu Treino</h1><p class="mut">${sub}</p>`; }
+function gateLoading(t) { gate(gateHead(esc(t)) + `<div class="prog2"><i></i></div>`); }
+function gateUsers(msg) {
+  const us = Object.entries(G.cofre.users || {}).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
+  gate(gateHead("Quem vai treinar?") + (msg ? `<p class="gerr">${esc(msg)}</p>` : "") +
+    `<div class="gusers">${us.map(([id, u]) => `<button data-guser="${esc(id)}"><span class="av" style="background:${esc(u.color || "#e08a8f")}">${esc((u.name || "?").charAt(0).toUpperCase())}</span><b>${esc(u.name)}</b></button>`).join("")}</div>
+    <p class="note" style="margin-top:16px">Não está na lista? Peça para a administradora criar seu perfil.</p>`);
+}
+function gatePass(id, msg) {
+  const u = G.cofre.users[id];
+  gate(gateHead("") + `<span class="av big" style="background:${esc(u.color || "#e08a8f")}">${esc(u.name.charAt(0).toUpperCase())}</span><h2 style="margin:8px 0 14px">${esc(u.name)}</h2>` + (msg ? `<p class="gerr">${esc(msg)}</p>` : "") +
+    `<input class="inp pin" id="gpw" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha">
+    <label class="gchk"><input type="checkbox" id="gkeep" checked> Manter conectado neste aparelho</label>
+    <button class="cta" data-glogin="${esc(id)}">Entrar</button><button class="cta ghost" data-gback="1">Voltar</button>`);
+  setTimeout(() => { const i = $("gpw"); if (i) i.focus(); }, 60);
+}
+function gateSetup(msg) {
+  gate(gateHead("Primeira configuração. Você será a administradora: depois cria o perfil das outras pessoas.") + (msg ? `<p class="gerr">${esc(msg)}</p>` : "") +
+    `<label class="lab" for="sn">Seu nome</label><input class="inp" id="sn" value="Dani">
+    <label class="lab" for="sp">Crie sua senha</label><input class="inp" id="sp" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
+    <label class="lab" for="sp2">Repita a senha</label><input class="inp" id="sp2" type="password" autocomplete="new-password">
+    <label class="lab" for="stk">Chave do GitHub (começa com github_pat_)</label><input class="inp" id="stk" autocomplete="off" placeholder="github_pat_...">
+    <p class="note" style="text-align:left">A chave fica trancada com a sua senha e só o app usa. Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>, com acesso só ao repositório Agenda-e-Anotacoes e permissão Contents: Read and write.</p>
+    <button class="cta" data-gsetup="1">Criar e entrar</button>`);
+}
+
+/* ----- inicialização ----- */
+async function ghBoot() {
+  try { if (!localStorage.getItem("meutreino.legacy")) { const v2 = localStorage.getItem(LS); if (v2) localStorage.setItem("meutreino.legacy", v2); } } catch (e) {}
+  profiles = {}; pid = null; sessions = {}; weights = {}; bio = {}; photos = {};
+  gateLoading("Abrindo…");
+  try { const c = await ghGet("cofre.json", false); G.cofre = c && c.obj; G.cofreSha = c && c.sha; }
+  catch (e) { gate(gateHead("Sem conexão com a internet.") + `<button class="cta" data-gretry="1">Tentar de novo</button>`); return; }
+  if (!G.cofre) return gateSetup();
+  let ses = null; try { ses = JSON.parse(localStorage.getItem("meutreino.sess") || "null"); } catch (e) {}
+  if (ses && G.cofre.users[ses.id]) { try { G.K = await importK(ses.k); await afterUnlock(ses.id); return; } catch (e) { try { localStorage.removeItem("meutreino.sess"); } catch (x) {} } }
+  gateUsers();
+}
+async function ghLogin(id) {
+  const pw = $("gpw").value; const keep = $("gkeep").checked; const u = G.cofre.users[id];
+  gateLoading("Entrando…");
+  try { const kek = await kdf(pw, u.salt); const w = await dec(kek, u.wk); G.K = await importK(w.k); }
+  catch (e) { return gatePass(id, "Senha errada."); }
+  if (keep) { try { localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: (await dec(await kdf(pw, u.salt), u.wk)).k })); } catch (e) {} }
+  else { try { localStorage.removeItem("meutreino.sess"); } catch (e) {} }
+  try { await afterUnlock(id); } catch (e) { gateUsers(e.message || "Não consegui abrir seus dados."); }
+}
+async function afterUnlock(id) {
+  gateLoading("Carregando seus treinos…");
+  G.token = (await dec(G.K, G.cofre.token)).t; G.me = id;
+  const f = await ghGet(fileOf(id), true);
+  if (f) { G.data = await dec(G.K, f.obj); G.sha = f.sha; }
+  else { const u = G.cofre.users[id]; G.data = { profile: { id, name: u.name, color: u.color, treinos: template5(), created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} }; G.sha = null; G.dirty = true; }
+  ["sessions", "weights", "bio"].forEach(k => G.data[k] = G.data[k] || {});
+  try { const l = await ghGet("biblioteca.json", true); if (l) { G.lib = (await dec(G.K, l.obj)).exercises || {}; G.libSha = l.sha; } } catch (e) {}
+  pid = id; try { localStorage.setItem("meutreino.pid", id); } catch (e) {}
+  profiles = { [id]: G.data.profile }; sessions = { ...G.data.sessions }; weights = { ...G.data.weights }; bio = { ...G.data.bio };
+  photos = lsAll()["f:" + id] || {}; custom = { ...G.lib };
+  autoImportLegacy();
+  ungate(); curT = null; view = "hoje";
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-hoje"));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === "hoje"));
+  unsubS = unsubW = unsubB = unsubF = null;
+  connectDB(ghdb); render();
+  if (G.dirty) scheduleSave();
+  clearInterval(G.poll); G.poll = setInterval(ghPull, 45000);
+}
+function ghLogout() {
+  try { localStorage.removeItem("meutreino.sess"); } catch (e) {}
+  if (G.dirty || G.libDirty) ghSave();
+  G.K = null; G.token = null; G.me = null; G.data = null; G.sha = null; G.ls = []; clearInterval(G.poll);
+  profiles = {}; pid = null; closeSheet(); gateUsers();
+}
+async function ghSetup() {
+  const name = $("sn").value.trim(), pw = $("sp").value, pw2 = $("sp2").value, tk = $("stk").value.trim();
+  if (!name) return gateSetup("Escreva seu nome.");
+  if (pw.length < 4) return gateSetup("A senha precisa ter pelo menos 4 caracteres.");
+  if (pw !== pw2) return gateSetup("As senhas não são iguais.");
+  if (!/^(github_pat_|ghp_)/.test(tk)) return gateSetup("A chave do GitHub deve começar com github_pat_.");
+  gateLoading("Configurando…");
+  try {
+    G.token = tk;
+    const K = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]); G.K = K;
+    const raw = b64(await crypto.subtle.exportKey("raw", K));
+    const id = "u" + uidGen(), salt = rnd(16);
+    const cofre = { v: 1, app: "meu-treino", token: await enc(K, { t: tk }), users: { [id]: { name, color: COLORS[1], admin: true, salt, wk: await enc(await kdf(pw, salt), { k: raw }), created: Date.now() } } };
+    G.cofreSha = await ghPut("cofre.json", cofre, null, "Meu Treino: configuração");
+    G.cofre = cofre;
+    try { localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: raw })); } catch (e) {}
+    await afterUnlock(id);
+    toast("Tudo pronto, " + name + "!");
+  } catch (e) { G.token = null; gateSetup(e.status === 401 || e.status === 403 || e.status === 404 ? "A chave do GitHub não funcionou. Confira se ela tem acesso ao repositório Agenda-e-Anotacoes com Contents: Read and write." : (e.message || "Não consegui configurar.")); }
+}
+
+/* ----- banco (mesma interface do app) ----- */
+function snapOf(path) {
+  let obj = {};
+  if (path === "profiles") obj = G.data ? { [G.me]: G.data.profile } : {};
+  else if (path === "exercises") obj = G.lib;
+  else { const m = path.match(/^profiles\/([^/]+)\/(\w+)$/); if (m && m[1] === G.me) obj = m[2] === "photos" ? (lsAll()["f:" + m[1]] || {}) : (G.data[m[2]] || {}); }
+  return { metadata: { fromCache: false }, docs: Object.entries(obj).map(([id, v]) => ({ id, data: () => v })) };
+}
+function ghNotify() { G.ls.forEach(l => { try { l.cb(snapOf(l.p)); } catch (e) {} }); }
+const ghdb = {
+  collection(path) {
+    return {
+      onSnapshot(cb) { const l = { p: path, cb }; G.ls.push(l); setTimeout(() => cb(snapOf(path)), 0); return () => { G.ls = G.ls.filter(x => x !== l); }; },
+      get() { return Promise.resolve(snapOf(path)); },
+      doc(id) {
+        return {
+          async set(v) {
+            v = JSON.parse(JSON.stringify(v));
+            if (path === "profiles") { if (id !== G.me) return; G.data.profile = v; const u = G.cofre.users[G.me]; if (u && (u.name !== v.name || u.color !== v.color)) { u.name = v.name; u.color = v.color; saveCofre(); } }
+            else if (path === "exercises") { G.lib[id] = v; G.libDirty = true; }
+            else { const m = path.match(/^profiles\/([^/]+)\/(\w+)$/); if (!m || m[1] !== G.me || m[2] === "photos") return; G.data[m[2]][id] = v; }
+            G.dirty = G.dirty || path !== "exercises"; scheduleSave();
+          },
+          async delete() {
+            if (path === "exercises") { delete G.lib[id]; G.libDirty = true; }
+            else { const m = path.match(/^profiles\/([^/]+)\/(\w+)$/); if (!m || m[1] !== G.me || m[2] === "photos") return; delete G.data[m[2]][id]; G.dirty = true; }
+            scheduleSave();
+          }
+        };
+      }
+    };
+  }
+};
+function scheduleSave() { setSync("Salvando na nuvem…"); clearTimeout(G.saveT); G.saveT = setTimeout(ghSave, 2500); }
+function mergeMap(a, b) { const out = { ...a }; for (const [k, v] of Object.entries(b || {})) if (!out[k] || (out[k].updated || 0) < (v.updated || 0)) out[k] = v; return out; }
+async function ghSave(retry) {
+  if (!G.K || !G.me) return;
+  if (G.saving) { scheduleSave(); return; }
+  G.saving = true;
+  try {
+    if (G.dirty) { const box = await enc(G.K, G.data); G.sha = await ghPut(fileOf(G.me), box, G.sha, "Treino de " + (G.data.profile.name || "perfil")); G.dirty = false; }
+    if (G.libDirty) { const box = await enc(G.K, { exercises: G.lib }); G.libSha = await ghPut("biblioteca.json", box, G.libSha, "Biblioteca de exercícios"); G.libDirty = false; }
+    setSync("Sincronizado na nuvem", true);
+  } catch (e) {
+    if (e.conflict && !retry) { G.saving = false; await ghPull(true); return ghSave(true); }
+    setSync(e.status === 401 || e.status === 403 ? "Chave do GitHub sem permissão" : "Sem conexão: tento de novo em instantes");
+    clearTimeout(G.saveT); G.saveT = setTimeout(ghSave, 20000);
+  }
+  G.saving = false;
+}
+async function ghPull(force) {
+  if (!G.K || !G.me || (G.saving && !force)) return;
+  try {
+    const f = await ghGet(fileOf(G.me), true);
+    if (f && f.sha !== G.sha) {
+      const r = await dec(G.K, f.obj);
+      if ((r.profile.updated || 0) > (G.data.profile.updated || 0)) G.data.profile = r.profile;
+      ["sessions", "weights", "bio"].forEach(k => { G.data[k] = mergeMap(G.data[k], r[k]); });
+      G.sha = f.sha; ghNotify();
+    }
+    const l = await ghGet("biblioteca.json", true);
+    if (l && l.sha !== G.libSha) { const r = (await dec(G.K, l.obj)).exercises || {}; G.lib = mergeMap(G.lib, r); G.libSha = l.sha; ghNotify(); }
+  } catch (e) {}
+}
+async function saveCofre() {
+  for (let i = 0; i < 2; i++) {
+    try { G.cofreSha = await ghPut("cofre.json", G.cofre, G.cofreSha, "Meu Treino: perfis"); return true; }
+    catch (e) { if (!e.conflict) { toast(e.message || "Não consegui salvar"); return false; }
+      const c = await ghGet("cofre.json", true); const mine = G.cofre; G.cofre = c.obj; G.cofreSha = c.sha;
+      for (const [id, u] of Object.entries(mine.users)) if (!G.cofre.users[id] || (u.changed || 0) > (G.cofre.users[id].changed || 0)) G.cofre.users[id] = u;
+      for (const id of (mine.removed || [])) delete G.cofre.users[id]; }
+  }
+  toast("Não consegui salvar agora"); return false;
+}
+document.addEventListener("visibilitychange", () => { if (!GHMODE || !G.K) return; if (document.visibilityState === "hidden") { if (G.dirty || G.libDirty) ghSave(); } else ghPull(); });
+
+/* ----- pessoas (administração) ----- */
+const isAdmin = () => GHMODE && G.cofre && G.cofre.users[G.me] && G.cofre.users[G.me].admin;
+function openPeople() {
+  const us = Object.entries(G.cofre.users).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Pessoas</h3>
+    <div class="plist">${us.map(([id, u]) => `<div class="prow"><span class="av" style="background:${esc(u.color)}">${esc(u.name.charAt(0).toUpperCase())}</span><b>${esc(u.name)}${u.admin ? ' <small class="mut">admin</small>' : ""}</b>${id !== G.me ? `<button data-preset="${esc(id)}">Nova senha</button><button class="dan" data-prem="${esc(id)}">Remover</button>` : ""}</div>`).join("")}</div>
+    <h3 style="font-size:18px;margin-top:18px">Adicionar pessoa</h3>
+    <label class="lab" for="np_n">Nome</label><input class="inp" id="np_n" placeholder="Ex.: Mozi">
+    <label class="lab" for="np_p">Senha inicial</label><input class="inp" id="np_p" placeholder="Ex.: 102030" autocomplete="off">
+    <label class="lab">Começar com</label><div class="opt"><button data-npstart="5" class="on">5 dias (A a E)</button><button data-npstart="4">4 dias (A a D)</button><button data-npstart="0">Sem fichas</button></div>
+    <label class="gchk"><input type="checkbox" id="np_a"> Também é administradora/administrador</label>
+    <button class="cta" data-act="addperson">Adicionar</button>
+    <p class="note">A pessoa entra escolhendo o nome dela e digitando essa senha. Depois ela pode trocar a senha no próprio perfil.</p>`);
+}
+let npStart = "5";
+async function addPerson() {
+  const name = $("np_n").value.trim(), pw = $("np_p").value; if (!name) return toast("Escreva o nome"); if (pw.length < 4) return toast("Senha com pelo menos 4 caracteres");
+  const raw = b64(await crypto.subtle.exportKey("raw", G.K)); const id = "u" + uidGen(), salt = rnd(16);
+  const color = COLORS[(Object.keys(G.cofre.users).length + 1) % COLORS.length];
+  G.cofre.users[id] = { name, color, admin: $("np_a").checked, salt, wk: await enc(await kdf(pw, salt), { k: raw }), created: Date.now(), changed: Date.now() };
+  if (!(await saveCofre())) return;
+  const data = { profile: { id, name, color, treinos: npStart === "5" ? template5() : npStart === "4" ? template() : [], created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
+  try { await ghPut(fileOf(id), await enc(G.K, data), null, "Novo perfil: " + name); } catch (e) {}
+  toast(name + " adicionado"); openPeople();
+}
+async function resetPass(id) {
+  const pw = $("rp").value; if (pw.length < 4) return toast("Senha com pelo menos 4 caracteres");
+  const raw = b64(await crypto.subtle.exportKey("raw", G.K)); const salt = rnd(16); const u = G.cofre.users[id];
+  u.salt = salt; u.wk = await enc(await kdf(pw, salt), { k: raw }); u.changed = Date.now();
+  if (await saveCofre()) { toast("Senha trocada"); if (id === G.me) { try { const ss = JSON.parse(localStorage.getItem("meutreino.sess") || "null"); if (ss) localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: raw })); } catch (e) {} closeSheet(); } else openPeople(); }
+}
+function openResetPass(id) {
+  const u = G.cofre.users[id];
+  sheet(`<div class="grab"></div><button class="x" data-act="${id === G.me ? "close" : "people"}" aria-label="Voltar">×</button><h3>${id === G.me ? "Trocar minha senha" : "Nova senha para " + esc(u.name)}</h3>
+    <label class="lab" for="rp">Nova senha</label><input class="inp" id="rp" type="${id === G.me ? "password" : "text"}" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
+    <button class="cta" data-rpsave="${esc(id)}" style="margin-top:14px">Salvar senha</button>`);
+}
+function openGhProfile() {
+  const u = G.cofre.users[G.me];
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${esc(u.name)}</h3>
+    <div class="plist">
+      <button class="pr" data-act="editprof"><b>Editar nome e cor</b></button>
+      <button class="pr" data-gpass="1"><b>Trocar minha senha</b></button>
+      ${isAdmin() ? `<button class="pr" data-act="people"><b>Pessoas</b><span class="mut" style="font-size:13px">${Object.keys(G.cofre.users).length} perfis</span></button>` : ""}
+      <button class="pr" data-act="use5"><b>Trocar minhas fichas pela divisão em 5 dias</b></button>
+      ${legacyFor(u.name) ? `<button class="pr" data-act="legacy"><b>Trazer treinos salvos só neste aparelho</b></button>` : ""}
+    </div>
+    <label class="lab">Aparência</label><div class="opt">${[["light", "Claro"], ["dark", "Escuro"], ["auto", "Automático"]].map(([k, l]) => `<button data-mode="${k}" class="${theme === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    <button class="cta ghost" data-act="ghlogout" style="margin-top:16px">Trocar de pessoa / sair</button>
+    <p class="note">Seus dados ficam guardados na nuvem, trancados com a chave do app, e aparecem em qualquer aparelho em que você entrar.</p>`);
+}
+
+/* ----- dados antigos deste aparelho ----- */
+function legacyAll() { try { return JSON.parse(localStorage.getItem("meutreino.legacy") || "{}"); } catch (e) { return {}; } }
+function legacyFor(name) { const L = legacyAll(); const p = Object.values(L.profiles || {}).find(x => norm(x.name) === norm(name)); return p ? { p, s: L["s:" + p.id] || {}, w: L["w:" + p.id] || {}, b: L["b:" + p.id] || {}, f: L["f:" + p.id] || {} } : null; }
+function importLegacy(quiet) {
+  const l = legacyFor(G.data.profile.name); if (!l) { if (!quiet) toast("Nada para trazer"); return 0; }
+  let n = 0;
+  for (const [k, v] of Object.entries(l.s)) if (anyDone(v) && !G.data.sessions[k]) { G.data.sessions[k] = v; n++; }
+  for (const [k, v] of Object.entries(l.w)) if (!G.data.weights[k]) { G.data.weights[k] = v; n++; }
+  for (const [k, v] of Object.entries(l.b)) if (!G.data.bio[k]) { G.data.bio[k] = v; n++; }
+  const fl = lsAll()["f:" + G.me] || {}; for (const [k, v] of Object.entries(l.f)) if (!fl[k]) fl[k] = v; lsPut("f:" + G.me, fl); photos = fl;
+  if (n) { sessions = { ...G.data.sessions }; weights = { ...G.data.weights }; bio = { ...G.data.bio }; G.dirty = true; scheduleSave(); ghNotify(); }
+  if (!quiet) toast(n ? n + " registros trazidos para a nuvem" : "Tudo já estava na nuvem");
+  return n;
+}
+function autoImportLegacy() { try { const key = "meutreino.legacy.done." + G.me; if (localStorage.getItem(key)) return; const n = importLegacy(true); localStorage.setItem(key, "1"); if (n) setTimeout(() => toast("Trouxe " + n + " registros deste aparelho para a nuvem"), 800); } catch (e) {} }
+
 /* ---------- start ---------- */
-const st = lsAll(); profiles = st.profiles || {}; custom = st.custom || {};
+const st = GHMODE ? {} : lsAll(); profiles = st.profiles || {}; custom = st.custom || {};
 try { pid = localStorage.getItem("meutreino.pid"); } catch (e) {}
 if (!profiles[pid]) pid = Object.keys(profiles)[0] || null;
 sessions = (pid && st["s:" + pid]) || {};
@@ -1154,7 +1462,7 @@ weights = (pid && st["w:" + pid]) || {};
 bio = (pid && st["b:" + pid]) || {};
 photos = (pid && st["f:" + pid]) || {};
 setSync("Salvo neste aparelho", true);
-if (STANDALONE) { try {
+if (STANDALONE && !GHMODE) { try {
   if (!localStorage.getItem("meutreino.mig.dani5")) {
     const dp = Object.values(profiles).find(p => norm(p.name).startsWith("dani"));
     if (dp) { dp.treinos = template5(); dp.updated = Date.now(); lsPut("profiles", profiles); setTimeout(() => toast("Suas fichas foram trocadas para 5 dias"), 600); }
@@ -1174,32 +1482,35 @@ function subSessions() {
     const a = document.activeElement; if (!(a && a.dataset && a.dataset.k) && !$("sheet").classList.contains("on")) render();
   }, () => setSync("Sem conexão: salvo neste aparelho"));
 }
-(async () => {
-  try {
-    const dbx = await claude.use("db"); if (!dbx) return;
+function connectDB(dbx) {
     db = dbx; mode = "db";
-    const usr = await claude.use("user"); if (usr) { try { uid = await usr.id(); } catch (e) {} }
-    try { assets = await claude.use("assets"); } catch (e) { assets = null; }
     db.collection("profiles").onSnapshot(snap => {
       if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
       const remote = {}; snap.docs.forEach(d => { remote[d.id] = JSON.parse(JSON.stringify(d.data())); });
-      // push local-only profiles created before the db answered
-      for (const p of Object.values(profiles)) if (!remote[p.id]) db.collection("profiles").doc(p.id).set(JSON.parse(JSON.stringify(p))).catch(() => {});
+      if (!GHMODE) for (const p of Object.values(profiles)) if (!remote[p.id]) db.collection("profiles").doc(p.id).set(JSON.parse(JSON.stringify(p))).catch(() => {});
       for (const [id, r] of Object.entries(remote)) if (!profiles[id] || (profiles[id].updated || 0) <= (r.updated || 0)) profiles[id] = r;
-      for (const id of Object.keys(profiles)) if (!remote[id] && ready) delete profiles[id];
+      for (const id of Object.keys(profiles)) if (!remote[id] && (ready || GHMODE)) delete profiles[id];
       ready = true; lsPut("profiles", profiles);
       if (!profiles[pid]) { pid = Object.keys(profiles)[0] || null; sessions = (pid && lsAll()["s:" + pid]) || {}; weights = (pid && lsAll()["w:" + pid]) || {}; bio = (pid && lsAll()["b:" + pid]) || {}; photos = (pid && lsAll()["f:" + pid]) || {}; }
       if (!unsubS) subSessions();
       if (!unsubW) subWeights();
       if (!unsubB) subBio();
       if (!unsubF) subPhotos();
-      setSync("Sincronizado", true);
+      setSync(GHMODE ? "Sincronizado na nuvem" : "Sincronizado", true);
       if (!$("sheet").classList.contains("on") && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.k)) render();
     }, () => setSync("Sem conexão: salvo neste aparelho"));
     db.collection("exercises").onSnapshot(snap => {
       snap.docs.forEach(d => { custom[d.id] = JSON.parse(JSON.stringify(d.data())); }); lsPut("custom", custom);
       if (!$("sheet").classList.contains("on") && view !== "hoje") render();
     }, () => {});
+}
+if (GHMODE) ghBoot();
+else (async () => {
+  try {
+    const dbx = await claude.use("db"); if (!dbx) return;
+    const usr = await claude.use("user"); if (usr) { try { uid = await usr.id(); } catch (e) {} }
+    try { assets = await claude.use("assets"); } catch (e) { assets = null; }
+    connectDB(dbx);
   } catch (e) { mode = "local"; setSync("Salvo neste aparelho", true); }
 })();
 }
