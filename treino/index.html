@@ -1201,6 +1201,11 @@ async function kdf(pw, salt) {
 async function enc(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj))); return { iv: b64(iv), ct: b64(ct) }; }
 async function dec(key, box) { const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, key, unb64(box.ct)); return JSON.parse(new TextDecoder().decode(pt)); }
 const rnd = n => b64(crypto.getRandomValues(new Uint8Array(n)));
+const APPSALT = "bWV1LXRyZWluby1wdWJsaWNvLXYx";
+async function appKey() { if (!G.APP) G.APP = await kdf("meu-treino-publico-v1", APPSALT); return G.APP; }
+async function newKey() { const k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]); return { k, raw: b64(await crypto.subtle.exportKey("raw", k)) }; }
+async function getToken() { if (G.K && G.cofre.token) return (await dec(G.K, G.cofre.token)).t; if (G.cofre.pub) return (await dec(await appKey(), G.cofre.pub.token)).t; throw new Error("O cadastro ainda não foi liberado pela administradora."); }
+function saveSess(id) { try { localStorage.setItem("meutreino.sess", JSON.stringify({ id, d: G.DKraw, k: G.Kraw || undefined })); } catch (e) {} }
 async function importK(raw) { return crypto.subtle.importKey("raw", unb64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]); }
 async function ghReq(method, path, body, auth) {
   const h = { Accept: "application/vnd.github+json" }; if (auth && G.token) h.Authorization = "Bearer " + G.token;
@@ -1252,31 +1257,26 @@ function gateSignup(msg) {
     `<label class="lab" for="su_n">Seu nome</label><input class="inp" id="su_n" autocomplete="given-name">
     <label class="lab" for="su_p">Crie sua senha</label><input class="inp" id="su_p" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
     <label class="lab" for="su_p2">Repita a senha</label><input class="inp" id="su_p2" type="password" autocomplete="new-password">
-    <label class="lab" for="su_c">Código de convite</label><input class="inp" id="su_c" autocomplete="off" placeholder="Peça para a Dani">
     <label class="lab">Começar com</label><div class="opt"><button data-sustart="5" class="${suStart === "5" ? "on" : ""}">5 dias (A a E)</button><button data-sustart="4" class="${suStart === "4" ? "on" : ""}">4 dias (A a D)</button><button data-sustart="0" class="${suStart === "0" ? "on" : ""}">Sem fichas</button></div>
     <button class="cta" data-gsudo="1" style="margin-top:14px">Criar e entrar</button><button class="cta ghost" data-gback="1">Voltar</button>`);
 }
 async function ghSignup() {
-  const name = $("su_n").value.trim(), pw = $("su_p").value, pw2 = $("su_p2").value, code = $("su_c").value.trim();
+  const name = $("su_n").value.trim(), pw = $("su_p").value, pw2 = $("su_p2").value;
   if (!name) return gateSignup("Escreva seu nome.");
   if (pw.length < 4) return gateSignup("A senha precisa ter pelo menos 4 caracteres.");
   if (pw !== pw2) return gateSignup("As senhas não são iguais.");
   if (Object.values(G.cofre.users).some(u => norm(u.name) === norm(name))) return gateSignup("Já existe um perfil com esse nome. Escolha outro ou toque em Voltar.");
-  if (!G.cofre.invite) return gateSignup("A administradora ainda não criou o código de convite.");
   gateLoading("Criando seu perfil…");
-  let raw;
-  try { raw = (await dec(await kdf(code, G.cofre.invite.salt), G.cofre.invite.wk)).k; G.K = await importK(raw); }
-  catch (e) { return gateSignup("Código de convite errado."); }
   try {
-    G.token = (await dec(G.K, G.cofre.token)).t;
+    G.K = null; G.Kraw = null; G.token = await getToken();
+    const dk = await newKey(); G.DK = dk.k; G.DKraw = dk.raw;
     const id = "u" + uidGen(), salt = rnd(16), color = COLORS[(Object.keys(G.cofre.users).length + 1) % COLORS.length];
-    G.cofre.users[id] = { name, color, admin: false, salt, wk: await enc(await kdf(pw, salt), { k: raw }), created: Date.now(), changed: Date.now() };
+    G.cofre.users[id] = { name, color, admin: false, salt, wdk: await enc(await kdf(pw, salt), { k: dk.raw }), created: Date.now(), changed: Date.now() };
     if (!(await saveCofre())) throw new Error("Não consegui salvar o perfil.");
     const data = { profile: { id, name, color, treinos: suStart === "5" ? template5() : suStart === "4" ? template() : [], created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
-    await ghPut(fileOf(id), await enc(G.K, data), null, "Novo perfil: " + name);
-    try { localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: raw })); } catch (e) {}
-    await afterUnlock(id); toast("Bem-vindo(a), " + name + "!");
-  } catch (e) { G.K = null; G.token = null; gateSignup(e.message || "Não consegui criar o perfil."); }
+    await ghPut(fileOf(id), await enc(G.DK, data), null, "Novo perfil: " + name);
+    saveSess(id); await afterUnlock(id); toast("Bem-vindo(a), " + name + "!");
+  } catch (e) { G.DK = null; G.token = null; gateSignup(e.message || "Não consegui criar o perfil."); }
 }
 async function saveInvite() {
   const code = $("inv_c").value.trim(); if (code.length < 4) return toast("Código com pelo menos 4 caracteres");
@@ -1294,26 +1294,30 @@ async function ghBoot() {
   catch (e) { gate(gateHead("Sem conexão com a internet.") + `<button class="cta" data-gretry="1">Tentar de novo</button>`); return; }
   if (!G.cofre) return gateSetup();
   let ses = null; try { ses = JSON.parse(localStorage.getItem("meutreino.sess") || "null"); } catch (e) {}
-  if (ses && G.cofre.users[ses.id]) { try { G.K = await importK(ses.k); await afterUnlock(ses.id); return; } catch (e) { try { localStorage.removeItem("meutreino.sess"); } catch (x) {} } }
+  if (ses && G.cofre.users[ses.id]) { try { G.DKraw = ses.d || ses.k; G.DK = await importK(G.DKraw); G.Kraw = ses.k || null; G.K = ses.k ? await importK(ses.k) : null; await afterUnlock(ses.id); return; } catch (e) { try { localStorage.removeItem("meutreino.sess"); } catch (x) {} } }
   gateUsers();
 }
 async function ghLogin(id) {
   const pw = $("gpw").value; const keep = $("gkeep").checked; const u = G.cofre.users[id];
   gateLoading("Entrando…");
-  try { const kek = await kdf(pw, u.salt); const w = await dec(kek, u.wk); G.K = await importK(w.k); }
-  catch (e) { return gatePass(id, "Senha errada."); }
-  if (keep) { try { localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: (await dec(await kdf(pw, u.salt), u.wk)).k })); } catch (e) {} }
-  else { try { localStorage.removeItem("meutreino.sess"); } catch (e) {} }
+  try {
+    const kek = await kdf(pw, u.salt);
+    if (u.wdk) { G.DKraw = (await dec(kek, u.wdk)).k; G.K = null; G.Kraw = null; }
+    else { G.Kraw = (await dec(kek, u.wk)).k; G.DKraw = G.Kraw; G.K = await importK(G.Kraw); }
+    G.DK = await importK(G.DKraw);
+  } catch (e) { return gatePass(id, "Senha errada."); }
+  if (keep) saveSess(id); else { try { localStorage.removeItem("meutreino.sess"); } catch (e) {} }
   try { await afterUnlock(id); } catch (e) { gateUsers(e.message || "Não consegui abrir seus dados."); }
 }
 async function afterUnlock(id) {
   gateLoading("Carregando seus treinos…");
-  G.token = (await dec(G.K, G.cofre.token)).t; G.me = id;
+  G.token = await getToken(); G.me = id;
   const f = await ghGet(fileOf(id), true);
-  if (f) { G.data = await dec(G.K, f.obj); G.sha = f.sha; }
+  if (f) { G.data = await dec(G.DK, f.obj); G.sha = f.sha; }
   else { const u = G.cofre.users[id]; G.data = { profile: { id, name: u.name, color: u.color, treinos: template5(), created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} }; G.sha = null; G.dirty = true; }
   ["sessions", "weights", "bio"].forEach(k => G.data[k] = G.data[k] || {});
-  try { const l = await ghGet("biblioteca.json", true); if (l) { G.lib = (await dec(G.K, l.obj)).exercises || {}; G.libSha = l.sha; } } catch (e) {}
+  try { const l = await ghGet("biblioteca.json", true); if (l) { G.libSha = l.sha; try { G.lib = (await dec(await appKey(), l.obj)).exercises || {}; } catch (e) { if (G.K) { G.lib = (await dec(G.K, l.obj)).exercises || {}; G.libDirty = true; } } } } catch (e) {}
+  if (G.K && !G.cofre.pub) { try { G.cofre.pub = { token: await enc(await appKey(), { t: G.token }) }; G.cofre.pubAt = Date.now(); await saveCofre(); } catch (e) {} }
   pid = id; try { localStorage.setItem("meutreino.pid", id); } catch (e) {}
   profiles = { [id]: G.data.profile }; sessions = { ...G.data.sessions }; weights = { ...G.data.weights }; bio = { ...G.data.bio };
   photos = lsAll()["f:" + id] || {}; custom = { ...G.lib };
@@ -1323,13 +1327,13 @@ async function afterUnlock(id) {
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === "hoje"));
   unsubS = unsubW = unsubB = unsubF = null;
   connectDB(ghdb); render();
-  if (G.dirty) scheduleSave();
+  if (G.dirty || G.libDirty) scheduleSave();
   clearInterval(G.poll); G.poll = setInterval(ghPull, 45000);
 }
 function ghLogout() {
   try { localStorage.removeItem("meutreino.sess"); } catch (e) {}
   if (G.dirty || G.libDirty) ghSave();
-  G.K = null; G.token = null; G.me = null; G.data = null; G.sha = null; G.ls = []; clearInterval(G.poll);
+  G.K = null; G.Kraw = null; G.DK = null; G.DKraw = null; G.token = null; G.me = null; G.data = null; G.sha = null; G.ls = []; clearInterval(G.poll);
   profiles = {}; pid = null; closeSheet(); gateUsers();
 }
 async function ghSetup() {
@@ -1344,10 +1348,11 @@ async function ghSetup() {
     const K = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]); G.K = K;
     const raw = b64(await crypto.subtle.exportKey("raw", K));
     const id = "u" + uidGen(), salt = rnd(16);
-    const cofre = { v: 1, app: "meu-treino", token: await enc(K, { t: tk }), users: { [id]: { name, color: COLORS[1], admin: true, salt, wk: await enc(await kdf(pw, salt), { k: raw }), created: Date.now() } } };
+    G.Kraw = raw; G.DK = K; G.DKraw = raw;
+    const cofre = { v: 1, app: "meu-treino", token: await enc(K, { t: tk }), pub: { token: await enc(await appKey(), { t: tk }) }, users: { [id]: { name, color: COLORS[1], admin: true, salt, wk: await enc(await kdf(pw, salt), { k: raw }), created: Date.now() } } };
     G.cofreSha = await ghPut("cofre.json", cofre, null, "Meu Treino: configuração");
     G.cofre = cofre;
-    try { localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: raw })); } catch (e) {}
+    saveSess(id);
     await afterUnlock(id);
     toast("Tudo pronto, " + name + "!");
   } catch (e) { G.token = null; gateSetup(e.status === 401 || e.status === 403 || e.status === 404 ? "A chave do GitHub não funcionou. Confira se ela tem acesso ao repositório Agenda-e-Anotacoes com Contents: Read and write." : (e.message || "Não consegui configurar.")); }
@@ -1389,12 +1394,12 @@ const ghdb = {
 function scheduleSave() { setSync("Salvando na nuvem…"); clearTimeout(G.saveT); G.saveT = setTimeout(ghSave, 2500); }
 function mergeMap(a, b) { const out = { ...a }; for (const [k, v] of Object.entries(b || {})) if (!out[k] || (out[k].updated || 0) < (v.updated || 0)) out[k] = v; return out; }
 async function ghSave(retry) {
-  if (!G.K || !G.me) return;
+  if (!G.DK || !G.me) return;
   if (G.saving) { scheduleSave(); return; }
   G.saving = true;
   try {
-    if (G.dirty) { const box = await enc(G.K, G.data); G.sha = await ghPut(fileOf(G.me), box, G.sha, "Treino de " + (G.data.profile.name || "perfil")); G.dirty = false; }
-    if (G.libDirty) { const box = await enc(G.K, { exercises: G.lib }); G.libSha = await ghPut("biblioteca.json", box, G.libSha, "Biblioteca de exercícios"); G.libDirty = false; }
+    if (G.dirty) { const box = await enc(G.DK, G.data); G.sha = await ghPut(fileOf(G.me), box, G.sha, "Treino de " + (G.data.profile.name || "perfil")); G.dirty = false; }
+    if (G.libDirty) { const box = await enc(await appKey(), { exercises: G.lib }); G.libSha = await ghPut("biblioteca.json", box, G.libSha, "Biblioteca de exercícios"); G.libDirty = false; }
     setSync("Sincronizado na nuvem", true);
   } catch (e) {
     if (e.conflict && !retry) { G.saving = false; await ghPull(true); return ghSave(true); }
@@ -1404,17 +1409,17 @@ async function ghSave(retry) {
   G.saving = false;
 }
 async function ghPull(force) {
-  if (!G.K || !G.me || (G.saving && !force)) return;
+  if (!G.DK || !G.me || (G.saving && !force)) return;
   try {
     const f = await ghGet(fileOf(G.me), true);
     if (f && f.sha !== G.sha) {
-      const r = await dec(G.K, f.obj);
+      const r = await dec(G.DK, f.obj);
       if ((r.profile.updated || 0) > (G.data.profile.updated || 0)) G.data.profile = r.profile;
       ["sessions", "weights", "bio"].forEach(k => { G.data[k] = mergeMap(G.data[k], r[k]); });
       G.sha = f.sha; ghNotify();
     }
     const l = await ghGet("biblioteca.json", true);
-    if (l && l.sha !== G.libSha) { const r = (await dec(G.K, l.obj)).exercises || {}; G.lib = mergeMap(G.lib, r); G.libSha = l.sha; ghNotify(); }
+    if (l && l.sha !== G.libSha) { let r = {}; try { r = (await dec(await appKey(), l.obj)).exercises || {}; } catch (e) { if (G.K) r = (await dec(G.K, l.obj)).exercises || {}; } G.lib = mergeMap(G.lib, r); G.libSha = l.sha; ghNotify(); }
   } catch (e) {}
 }
 async function saveCofre() {
@@ -1424,45 +1429,47 @@ async function saveCofre() {
       const c = await ghGet("cofre.json", true); const mine = G.cofre; G.cofre = c.obj; G.cofreSha = c.sha;
       for (const [id, u] of Object.entries(mine.users)) if (!G.cofre.users[id] || (u.changed || 0) > (G.cofre.users[id].changed || 0)) G.cofre.users[id] = u;
       for (const id of (mine.removed || [])) delete G.cofre.users[id];
+      if (mine.pub && (mine.pubAt || 0) >= (G.cofre.pubAt || 0)) { G.cofre.pub = mine.pub; G.cofre.pubAt = mine.pubAt; }
       if (mine.invite && (mine.inviteAt || 0) > (G.cofre.inviteAt || 0)) { G.cofre.invite = mine.invite; G.cofre.inviteAt = mine.inviteAt; } }
   }
   toast("Não consegui salvar agora"); return false;
 }
-document.addEventListener("visibilitychange", () => { if (!GHMODE || !G.K) return; if (document.visibilityState === "hidden") { if (G.dirty || G.libDirty) ghSave(); } else ghPull(); });
+document.addEventListener("visibilitychange", () => { if (!GHMODE || !G.DK) return; if (document.visibilityState === "hidden") { if (G.dirty || G.libDirty) ghSave(); } else ghPull(); });
 
 /* ----- pessoas (administração) ----- */
 const isAdmin = () => GHMODE && G.cofre && G.cofre.users[G.me] && G.cofre.users[G.me].admin;
 function openPeople() {
   const us = Object.entries(G.cofre.users).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
   sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Pessoas</h3>
-    <div class="plist">${us.map(([id, u]) => `<div class="prow"><span class="av" style="background:${esc(u.color)}">${esc(u.name.charAt(0).toUpperCase())}</span><b>${esc(u.name)}${u.admin ? ' <small class="mut">admin</small>' : ""}</b>${id !== G.me ? `<button data-preset="${esc(id)}">Nova senha</button><button class="dan" data-prem="${esc(id)}">Remover</button>` : ""}</div>`).join("")}</div>
-    <h3 style="font-size:18px;margin-top:18px">Código de convite</h3>
-    <p class="mut" style="font-size:14px;margin:4px 0 0">${G.cofre.invite ? "Ativo. Quem tiver o código cria o próprio perfil na tela de entrada." : "Crie um código para as pessoas criarem o próprio perfil na tela de entrada."}</p>
-    <div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="inv_c" autocomplete="off" placeholder="${G.cofre.invite ? "Novo código" : "Ex.: treino2026"}" style="flex:1"><button class="btn pri" data-act="saveinv">Salvar</button></div>
+    <div class="plist">${us.map(([id, u]) => `<div class="prow"><span class="av" style="background:${esc(u.color)}">${esc(u.name.charAt(0).toUpperCase())}</span><b>${esc(u.name)}${u.admin ? ' <small class="mut">admin</small>' : ""}</b>${id !== G.me ? `${u.wdk ? "" : `<button data-preset="${esc(id)}">Nova senha</button>`}<button class="dan" data-prem="${esc(id)}">Remover</button>` : ""}</div>`).join("")}</div>
     <h3 style="font-size:18px;margin-top:18px">Adicionar pessoa</h3>
     <label class="lab" for="np_n">Nome</label><input class="inp" id="np_n" placeholder="Ex.: Mozi">
     <label class="lab" for="np_p">Senha inicial</label><input class="inp" id="np_p" placeholder="Ex.: 102030" autocomplete="off">
     <label class="lab">Começar com</label><div class="opt"><button data-npstart="5" class="on">5 dias (A a E)</button><button data-npstart="4">4 dias (A a D)</button><button data-npstart="0">Sem fichas</button></div>
     <label class="gchk"><input type="checkbox" id="np_a"> Também é administradora/administrador</label>
     <button class="cta" data-act="addperson">Adicionar</button>
-    <p class="note">A pessoa entra escolhendo o nome dela e digitando essa senha. Depois ela pode trocar a senha no próprio perfil.</p>`);
+    <p class="note">Qualquer pessoa também pode criar o próprio perfil na tela de entrada, em "Criar meu perfil". Cada um guarda a própria senha: os dados ficam trancados com ela.</p>`);
 }
 let npStart = "5";
 async function addPerson() {
   const name = $("np_n").value.trim(), pw = $("np_p").value; if (!name) return toast("Escreva o nome"); if (pw.length < 4) return toast("Senha com pelo menos 4 caracteres");
-  const raw = b64(await crypto.subtle.exportKey("raw", G.K)); const id = "u" + uidGen(), salt = rnd(16);
+  if (Object.values(G.cofre.users).some(u => norm(u.name) === norm(name))) return toast("Já existe um perfil com esse nome");
+  const dk = await newKey(); const id = "u" + uidGen(), salt = rnd(16);
   const color = COLORS[(Object.keys(G.cofre.users).length + 1) % COLORS.length];
-  G.cofre.users[id] = { name, color, admin: $("np_a").checked, salt, wk: await enc(await kdf(pw, salt), { k: raw }), created: Date.now(), changed: Date.now() };
+  G.cofre.users[id] = { name, color, admin: false, salt, wdk: await enc(await kdf(pw, salt), { k: dk.raw }), created: Date.now(), changed: Date.now() };
   if (!(await saveCofre())) return;
   const data = { profile: { id, name, color, treinos: npStart === "5" ? template5() : npStart === "4" ? template() : [], created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
-  try { await ghPut(fileOf(id), await enc(G.K, data), null, "Novo perfil: " + name); } catch (e) {}
+  try { await ghPut(fileOf(id), await enc(dk.k, data), null, "Novo perfil: " + name); } catch (e) {}
   toast(name + " adicionado"); openPeople();
 }
 async function resetPass(id) {
   const pw = $("rp").value; if (pw.length < 4) return toast("Senha com pelo menos 4 caracteres");
-  const raw = b64(await crypto.subtle.exportKey("raw", G.K)); const salt = rnd(16); const u = G.cofre.users[id];
-  u.salt = salt; u.wk = await enc(await kdf(pw, salt), { k: raw }); u.changed = Date.now();
-  if (await saveCofre()) { toast("Senha trocada"); if (id === G.me) { try { const ss = JSON.parse(localStorage.getItem("meutreino.sess") || "null"); if (ss) localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: raw })); } catch (e) {} closeSheet(); } else openPeople(); }
+  const u = G.cofre.users[id]; const salt = rnd(16); const kek = await kdf(pw, salt);
+  if (id === G.me) { if (u.wdk) u.wdk = await enc(kek, { k: G.DKraw }); else u.wk = await enc(kek, { k: G.Kraw }); }
+  else if (!u.wdk && G.Kraw) u.wk = await enc(kek, { k: G.Kraw });
+  else return toast("Não dá para trocar a senha de outra pessoa");
+  u.salt = salt; u.changed = Date.now();
+  if (await saveCofre()) { toast("Senha trocada"); if (id === G.me) { const ss = (() => { try { return JSON.parse(localStorage.getItem("meutreino.sess") || "null"); } catch (e) { return null; } })(); if (ss) saveSess(id); closeSheet(); } else openPeople(); }
 }
 function openResetPass(id) {
   const u = G.cofre.users[id];
