@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Treino</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu Treino">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf6f7">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="claude:search" content="Tem tema claro e escuro à escolha, busca de exercícios novos pelo nome e criação da apostila em PDF de cada perfil. App de treino de academia com perfis para cada pessoa da casa. Cada perfil cadastra suas fichas de treino, escolhe exercícios ilustrados de uma biblioteca ou cria os próprios com foto, marca séries, cargas e repetições no dia, usa cronômetro de descanso e acompanha a evolução. Gera a apostila do perfil com as fichas e o passo a passo. Visual escuro e premium, como um workout tracker ou diário de treino.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: premium private-club training diary, calm and confident
+   IDEA: a members' gym card in a dark leather wallet: each profile its own card
+   PICTURE: today's session as a glowing card with a progress ring, set rows below
+   COLOUR and TYPE: near-black plum, champagne-rose gradient accent; Plus Jakarta Sans display, Inter body
+   LAYOUT: phone column, glass tab bar, bottom sheets for editing */
+:root{color-scheme:light;--bg:#faf6f7;--bg2:#f4eef1;--card:#ffffff;--card2:#f8eff2;--line:#eadde3;--ink:#2a2030;--mut:#7c6f84;--gold:#b0605a;--rose:#c8546b;--grad:linear-gradient(135deg,#f1cdb8 0%,#e08a8f 45%,#c2506a 100%);--ok:#2fa877;--shadow:0 16px 36px -20px #8a4a5a55;
+  --glow:#f6dce3;--hero:linear-gradient(160deg,#ffffff 0%,#f9ecef 100%);--heroline:#efd8df;--cover:linear-gradient(160deg,#fff3f0,#f6dde3);--navbg:#ffffffd9;--soft:#b0605a14;--ph:#b7aabd;--dan:#c0394f;--ringbg:#2a20301a;--imgbg:#f4f1f2}
+:root[data-mode=dark]{--imgbg:#f4f1f2;color-scheme:dark;--bg:#0d0a0f;--bg2:#141016;--card:#19141c;--card2:#211a25;--line:#2c2431;--ink:#f6f0f3;--mut:#a397aa;--gold:#e9bfa9;--ok:#5fcf9c;--shadow:0 18px 40px -18px #000c;
+  --glow:#3a1f2b;--hero:linear-gradient(160deg,#2a1c26 0%,#18121b 70%);--heroline:#3a2a35;--cover:linear-gradient(160deg,#2a1c26,#120d14);--navbg:#1a141ccc;--soft:#e9bfa912;--ph:#6d6275;--dan:#ff8f9f;--ringbg:#ffffff14}
+@media (prefers-color-scheme:dark){:root[data-mode=auto]{color-scheme:dark;--bg:#0d0a0f;--bg2:#141016;--card:#19141c;--card2:#211a25;--line:#2c2431;--ink:#f6f0f3;--mut:#a397aa;--gold:#e9bfa9;--ok:#5fcf9c;--shadow:0 18px 40px -18px #000c;
+  --glow:#3a1f2b;--hero:linear-gradient(160deg,#2a1c26 0%,#18121b 70%);--heroline:#3a2a35;--cover:linear-gradient(160deg,#2a1c26,#120d14);--navbg:#1a141ccc;--soft:#e9bfa912;--ph:#6d6275;--dan:#ff8f9f;--ringbg:#ffffff14}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+h1,h2,h3{margin:0;line-height:1.1;font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em}
+.mut{color:var(--mut)}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:18px 0 6px;background:radial-gradient(120% 80% at 100% 0%,var(--glow) 0%,transparent 60%)}
+.top .row{display:flex;align-items:center;gap:12px}
+.hello{font-size:13px;color:var(--mut)}.top .row>div:first-child{flex:1}
+.top h1{font-size:26px;font-weight:800}
+.thm{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}.thm svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round}
+.me{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:30px;padding:5px 12px 5px 5px;min-height:44px}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#1a1014;font-size:15px;flex:none}
+.me span{font-size:14px;font-weight:600;max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:6px}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.sync.ok i{background:var(--ok)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="row"><div><div class="hello" id="hello"></div><h1 id="ttl">Meu Treino</h1></div>
+  <button class="thm" id="thmBtn" aria-label="Claro ou escuro"><svg viewBox="0 0 24 24" id="thmIc"></svg></button><button class="me" id="meBtn" aria-label="Trocar perfil"><span class="av" id="meAv">·</span><span id="meName">Perfil</span></button></div>
+  <div class="sync" id="sync"><i></i><span>Carregando…</span></div>
+</div></header>
+
+<style>
+.view{display:none;padding:14px 0 10px}.view.on{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 14px;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left}
+.chip b{font-family:"Plus Jakarta Sans";font-size:20px;font-weight:800;line-height:1}
+.chip span{font-size:12px;color:var(--mut);line-height:1.2;display:block;max-width:12ch}
+.chip.on{border-color:transparent;background:var(--grad);color:#1a1014}
+.chip.on span{color:#3b1d27}
+.chip .d{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.hero{position:relative;border-radius:24px;padding:20px;background:var(--hero);border:1px solid var(--heroline);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:center}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#e08a8f33,transparent 70%)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);border:1px solid var(--line);border-radius:20px;padding:3px 10px;margin-bottom:10px}
+.hero h2{font-size:26px;font-weight:800}
+.hero p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.ring{position:relative;width:104px;height:104px}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Plus Jakarta Sans";font-size:26px;font-weight:800}
+.ring b small{font-size:11px;color:var(--mut);font-family:Inter;font-weight:600}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:12px;overflow:hidden;transition:border-color .2s}
+.ex.done{border-color:#5fcf9c66}
+.exh{display:flex;gap:12px;align-items:center;padding:12px}
+.thumb{width:86px;height:58px;object-fit:contain;background:var(--imgbg);border-radius:12px;flex:none}
+.noimg{width:86px;height:58px;border-radius:12px;background:var(--card2);flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:800;font-size:20px}
+.exh .tt{flex:1}
+.exh h3{font-size:16px;font-weight:700}
+.exh .sr{font-size:13px;color:var(--mut)}
+.qi{border:1px solid var(--line);background:var(--card2);border-radius:50%;width:38px;height:38px;flex:none;font-weight:800;color:var(--gold)}
+.sets{padding:0 12px 12px}
+.set{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 50px;gap:8px;align-items:center;margin-top:8px}
+.set .n{font-weight:800;color:var(--gold);text-align:center;font-size:14px}
+.fld{position:relative}
+.fld input{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:0 38px 0 12px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.fld input::placeholder{color:var(--ph)}
+.fld em{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--mut)}
+.ck{width:50px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:center;transition:background .2s}
+.ck svg{width:22px;height:22px;stroke:#0d0a0f;stroke-width:3;fill:none;opacity:0}
+.ck.on{background:var(--ok);border-color:var(--ok)}.ck.on svg{opacity:1}
+.last{font-size:12px;color:var(--mut);margin-top:8px}
+.bs{font-size:12px;color:var(--gold);background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:8px}
+.cardio{display:flex;align-items:center;gap:10px;border-radius:20px;padding:14px;margin-bottom:12px;background:var(--card2);border:1px solid var(--line)}
+.cardio .tt{flex:1}.cardio h3{font-size:16px}.cardio .sr{font-size:13px;color:var(--mut)}
+.cardio input{width:64px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-weight:800;font-size:17px}
+.cta{width:100%;min-height:56px;border:0;border-radius:18px;background:var(--grad);color:#1a1014;font-weight:800;font-size:17px;margin:6px 0 10px;box-shadow:0 10px 30px -12px #d9667d}
+.cta.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.note{font-size:13px;color:var(--mut);text-align:center}
+.empty{text-align:center;color:var(--mut);padding:28px 12px;font-size:15px;border:1px dashed var(--line);border-radius:20px}
+h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
+</style>
+<main class="wrap">
+<section class="view on" id="v-hoje"></section>
+
+<style>
+.ficha{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.ficha .hd{display:flex;align-items:center;gap:12px}
+.lt{width:44px;height:44px;border-radius:14px;background:var(--grad);color:#1a1014;font-family:"Plus Jakarta Sans";font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none}
+.ficha h3{font-size:17px}
+.ficha .hd .sm{font-size:13px;color:var(--mut)}
+.ficha .ed{margin-left:auto;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 14px;min-height:42px;font-weight:700;font-size:14px}
+.ficha ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:x}
+.ficha li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px;counter-increment:x}
+.ficha li::before{content:counter(x);color:var(--gold);font-weight:800;width:16px}
+.ficha li span{flex:1}
+.ficha li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="v-fichas"></section>
+
+<style>
+.search{width:100%;height:50px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
+.grp{font-size:13px;font-weight:700;color:var(--gold);margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;position:relative}
+.tile img,.tile .noimg{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:var(--imgbg);border-radius:12px}
+.tile .noimg{background:var(--card2)}
+.tile b{font-size:14px;line-height:1.25}
+.tile span{font-size:12px;color:var(--mut)}
+.tile.sel{border-color:var(--gold)}
+.tile .pk{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#1a1014;font-weight:900;display:none;align-items:center;justify-content:center}
+.tile.sel .pk{display:flex}
+</style>
+<section class="view" id="v-ex"></section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.stat b{display:block;font-family:"Plus Jakarta Sans";font-size:30px;font-weight:800;line-height:1.1}
+.stat span{font-size:12px;color:var(--mut)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk div{text-align:center;font-size:11px;color:var(--mut)}
+.wk i{display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-style:normal;font-weight:800;color:var(--ink);margin-top:4px;font-size:13px}
+.wk i.on{background:var(--grad);color:#1a1014;border-color:transparent}
+.evo select,.inp,.ta,.sel2{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.ta{padding:12px;min-height:110px;resize:vertical}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 66px;gap:8px;align-items:center;font-size:13px;margin-top:8px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--grad)}
+.bar b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hist{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:8px;padding:12px;display:flex;gap:12px;align-items:center}
+.hist .tt{flex:1}.hist .tt b{font-size:15px}.hist .tt div{font-size:13px;color:var(--mut)}
+.hist button{border:1px solid var(--line);background:var(--card2);color:var(--gold);font-weight:700;border-radius:12px;padding:8px 12px;min-height:42px}
+</style>
+<section class="view" id="v-hist"></section>
+
+<style>
+.book{border-radius:24px;overflow:hidden;border:1px solid var(--heroline);margin-bottom:16px}
+.cover{background:var(--cover);padding:26px 22px;position:relative;overflow:hidden}
+.cover .rg{position:absolute;right:-60px;top:-40px;width:200px;height:200px;border-radius:50%;border:14px solid #e08a8f;opacity:.7}
+.cover small{color:var(--gold);font-weight:700;font-size:12px}
+.cover h2{font-size:36px;font-weight:800;margin:8px 0}
+.cover p{color:var(--mut);margin:0;max-width:30ch}
+.pg{background:#faf7f8;color:#241a22;padding:18px}
+.pg h3{font-size:19px;margin:6px 0 10px}
+.pg table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px}
+.pg th{text-align:left;font-size:11px;color:#8a7d92;padding:6px 4px;border-bottom:2px solid #241a22;font-weight:700}
+.pg td{padding:8px 4px;border-bottom:1px solid #eadfe3}
+.pg .c{text-align:center;white-space:nowrap}
+.pg td.c{font-weight:800}
+.bx{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #eadfe3}
+@media(max-width:420px){.bx{grid-template-columns:1fr}}
+.bx img,.bx .noimg{width:100%;aspect-ratio:16/10;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #eadfe3}
+.bx h4{margin:0 0 4px;font-size:15px}
+.bx ol{margin:4px 0;padding-left:18px;font-size:13.5px}
+.bx .tp{font-size:13px;background:#f7eef0;border-left:3px solid #c8546b;padding:6px 8px;border-radius:0 8px 8px 0}
+.pdf{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none;color:var(--ink)}
+.pdf b{display:block}.pdf span{font-size:13px;color:var(--mut)}
+</style>
+<section class="view" id="v-ap"></section>
+</main>
+
+<style>
+.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:660px;margin:0 auto;background:var(--navbg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;z-index:20;box-shadow:var(--shadow)}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:54px;justify-content:center;border-radius:18px}
+.nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--ink);background:var(--soft)}.nav button.on svg{stroke:var(--gold)}
+.sheet{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.pn{background:var(--bg2);border:1px solid var(--line);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:16px 18px calc(28px + env(safe-area-inset-bottom))}
+.pn .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.pn h3{font-size:22px;margin:4px 0 12px}
+.pn .bigimg{width:100%;max-height:250px;object-fit:contain;background:var(--imgbg);border-radius:16px}
+.pn ol{padding-left:22px;margin:12px 0}.pn li{margin:6px 0}
+.tip{background:var(--soft);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:10px 12px;font-size:15px}
+.tip b{color:var(--gold)}
+.x{float:right;border:1px solid var(--line);background:var(--card);border-radius:50%;width:42px;height:42px;font-size:20px}
+.lnk{display:inline-block;margin-top:12px;color:var(--gold);font-weight:700}
+.lab{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.row2{display:flex;gap:10px;margin-top:16px}.row2>*{flex:1}
+.btn{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;padding:0 14px}
+.btn.pri{background:var(--grad);color:#1a1014;border:0}
+.btn.dan{color:var(--dan)}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 40px;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:6px}
+.erow .nm{font-size:14px;font-weight:600;line-height:1.25}
+.erow .nm small{display:block;color:var(--mut);font-weight:500}
+.erow input{width:100%;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-weight:700}
+.erow .mv{display:flex;flex-direction:column;gap:2px}
+.erow .mv button{border:0;background:var(--card2);border-radius:8px;height:20px;font-size:11px;color:var(--mut)}
+.erow .rm{grid-column:1/-1;display:flex;gap:6px}
+.erow .rm input{text-align:left;padding:0 10px;font-weight:500;font-size:14px}
+.erow .rm button{border:1px solid var(--line);background:var(--bg2);border-radius:10px;color:var(--dan);padding:0 12px;font-size:13px;font-weight:700}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}
+.colors button.on{border-color:var(--ink)}
+.plist button.pr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;min-height:60px}
+.plist button.pr.on{border-color:var(--gold)}
+.plist .pr b{flex:1}
+.up{display:flex;align-items:center;gap:12px}
+.up img,.up .noimg{width:120px;height:76px;object-fit:contain;background:var(--imgbg);border-radius:12px}
+.opt{display:flex;gap:8px}.opt button{flex:1;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;padding:6px}
+.opt button.on{border-color:var(--gold);color:var(--gold)}
+.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#2a2030f2;color:#fff;backdrop-filter:blur(12px);border:1px solid #3a2a35;border-radius:30px;padding:8px 8px 8px 18px;display:none;align-items:center;gap:10px;z-index:30;box-shadow:var(--shadow);white-space:nowrap}
+.timer.on{display:flex}
+.timer .mut{color:#cbbfd2!important}.timer b{font-family:"Plus Jakarta Sans";font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:52px}
+.timer button{border:0;color:#fff;background:#ffffff1f;border-radius:20px;padding:9px 12px;font-weight:700;font-size:14px}
+.prog2{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:16px}.prog2 i{display:block;height:100%;width:40%;background:var(--grad);border-radius:6px;animation:pg 1.2s ease-in-out infinite}@keyframes pg{0%{margin-left:-40%}100%{margin-left:100%}}
+.cta:disabled{opacity:.7}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));white-space:nowrap;transform:translateX(-50%);background:var(--grad);color:#1a1014;border-radius:14px;padding:11px 18px;font-weight:800;z-index:60;display:none;box-shadow:var(--shadow)}
+.toast.on{display:block}
+</style>
+<nav class="nav" id="nav">
+  <button data-v="hoje" class="on"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12"/></svg>Hoje</button>
+  <button data-v="fichas"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fichas</button>
+  <button data-v="ex"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Exercícios</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg>Evolução</button>
+  <button data-v="ap"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Apostila</button>
+</nav>
+<div class="sheet" id="sheet"><div class="pn" id="pn"></div></div>
+<div class="timer" id="timer"><span class="mut" style="font-size:13px">Descanso</span><b id="tleft">1:30</b><button id="tplus">+30s</button><button id="tstop">Pular</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const BUILTIN = [{"l": "A", "t": "Quadríceps e panturrilha", "res": "6 exercícios · 3x8 · bi-set de adutora + abdutora · 20 min de cardio", "tempo": "~1h05 com cardio", "ex": [{"n": "Agachamento no Smith", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=agachamento%20no%20smith%20execu%C3%A7%C3%A3o", "p": ["Posicione a barra apoiada no trapézio (atrás do pescoço, não no osso) e destrave girando os punhos.", "Pés na largura dos ombros, um pouco à frente da barra, pontas levemente para fora.", "Desça empurrando o quadril para trás, como se fosse sentar, até as coxas ficarem paralelas ao chão.", "Suba empurrando o chão com o pé inteiro."], "d": "Joelhos seguem a direção das pontas dos pés, sem cair para dentro. Costas retas e peito aberto.", "img": "img/ex00.jpg"}, {"n": "Leg press 45°", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=leg%20press%2045%20execu%C3%A7%C3%A3o", "p": ["Sente com as costas e o quadril bem encostados no banco.", "Pés no meio da plataforma, na largura do quadril.", "Destrave e desça a plataforma dobrando os joelhos até uns 90°.", "Empurre de volta sem estender os joelhos por completo no final."], "d": "O quadril não pode descolar do banco na descida. Se descolar, diminua a amplitude.", "img": "img/ex01.jpg"}, {"n": "Agachamento búlgaro no Smith", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=agachamento%20b%C3%BAlgaro%20no%20smith", "p": ["Coloque um banco atrás do Smith e apoie o peito do pé de trás em cima dele.", "Posicione a barra no trapézio, como no agachamento, e dê um passo grande à frente com a outra perna.", "Destrave a barra e desça o joelho de trás em direção ao chão, com o tronco reto.", "Suba empurrando com o calcanhar da perna da frente."], "d": "Quanto mais longe o pé da frente, mais glúteo; mais perto, mais quadríceps. No Smith a barra guia o movimento, então foque em descer reto.", "img": "img/ex02.jpg"}, {"n": "Cadeira extensora", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=cadeira%20extensora%20execu%C3%A7%C3%A3o", "p": ["Ajuste o encosto para o joelho ficar alinhado com o eixo da máquina e o rolo sobre o peito do pé.", "Segure nas alças e mantenha o quadril colado no banco.", "Estenda as pernas até ficarem retas e segure 1 segundo em cima.", "Desça devagar, controlando o peso."], "d": "Não deixe o peso bater na descida; o controle é o que trabalha o músculo.", "img": "img/ex03.jpg"}, {"n": "Bi-set: cadeira adutora + cadeira abdutora", "s": 3, "r": 8, "x": "cada", "serie": "3x8 cada", "link": "https://www.google.com/search?tbm=isch&q=cadeira%20adutora%20e%20abdutora%20execu%C3%A7%C3%A3o", "p": ["\u003cb>Adutora (parte de dentro da coxa):\u003c/b> sente com as costas apoiadas e as pernas abertas nos apoios.", "Feche as pernas apertando a parte interna das coxas e volte abrindo devagar.", "\u003cb>Abdutora (lateral do glúteo), logo em seguida, sem descanso:\u003c/b> mude os apoios para o lado de fora das pernas, com elas fechadas.", "Abra as pernas o máximo que conseguir e volte fechando devagar."], "d": "Descanse só depois das duas. Na abdutora, inclinar o tronco um pouco para frente ativa mais o glúteo.", "img": "img/ex04.jpg"}, {"n": "Panturrilha sentada", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=panturrilha%20sentada%20m%C3%A1quina%20execu%C3%A7%C3%A3o", "p": ["Sente com o apoio acolchoado sobre as coxas, perto dos joelhos.", "Apoie só a ponta dos pés na plataforma, com os calcanhares para fora.", "Desça os calcanhares o máximo que conseguir, alongando a panturrilha.", "Suba na ponta dos pés o mais alto possível e segure 1 segundo."], "d": "Faça o movimento completo e devagar; panturrilha responde a amplitude, não a pressa.", "img": "img/ex05.jpg"}]}, {"l": "B", "t": "Posterior e glúteo", "res": "6 exercícios · 3x8 · 20 min de cardio", "tempo": "~1h10 com cardio", "ex": [{"n": "Elevação pélvica (hip thrust)", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=eleva%C3%A7%C3%A3o%20p%C3%A9lvica%20hip%20thrust%20barra%20execu%C3%A7%C3%A3o", "p": ["Sente no chão com a parte de cima das costas (abaixo das escápulas) apoiada num banco.", "Coloque a barra sobre o quadril, com uma almofada de proteção, e os pés no chão na largura do quadril.", "Suba o quadril até o corpo formar uma linha reta dos ombros aos joelhos, apertando bem o glúteo em cima.", "Desça controlando, sem encostar o bumbum no chão."], "d": "Queixo levemente para baixo e joelhos a 90° no topo. Se sentir mais na coxa da frente, afaste um pouco os pés.", "img": "img/ex06.jpg"}, {"n": "Agachamento sumô", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=agachamento%20sum%C3%B4%20halter%20execu%C3%A7%C3%A3o", "p": ["Pés bem afastados (mais que a largura dos ombros), pontas viradas para fora.", "Segure um halter ou kettlebell com as duas mãos, entre as pernas.", "Desça mantendo o tronco reto e os joelhos abrindo na direção das pontas dos pés.", "Suba apertando o glúteo e a parte interna das coxas."], "d": "Trabalha principalmente glúteo e adutores. Não deixe os joelhos fecharem na subida.", "img": "img/ex07.jpg"}, {"n": "Cadeira flexora", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=cadeira%20flexora%20execu%C3%A7%C3%A3o", "p": ["Ajuste a máquina para o joelho ficar alinhado com o eixo e o rolo logo acima do calcanhar.", "Prenda as coxas com o apoio de cima e segure nas alças.", "Dobre os joelhos puxando o rolo para baixo até onde conseguir.", "Volte devagar, sem deixar o peso bater."], "d": "Mantenha o quadril colado no banco durante todo o movimento.", "img": "img/ex08.jpg"}, {"n": "Glúteo coice na polia (kickback)", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=gl%C3%BAteo%20coice%20na%20polia%20execu%C3%A7%C3%A3o", "p": ["Prenda a tornozeleira no tornozelo e na polia baixa.", "De frente para a máquina, segure no apoio e incline levemente o tronco.", "Leve a perna para trás, com o joelho levemente dobrado, até sentir o glúteo contrair.", "Volte devagar, sem deixar o peso encostar."], "d": "Não arqueie a lombar para levar a perna mais alto. O movimento vem do quadril.", "img": "img/ex09.jpg"}, {"n": "Abdução de quadril na polia", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=abdu%C3%A7%C3%A3o%20de%20quadril%20na%20polia%20em%20p%C3%A9", "p": ["Tornozeleira na perna de fora, polia baixa ao lado do corpo.", "De lado para a máquina, segure no apoio com a mão mais próxima.", "Leve a perna para o lado, afastando da máquina, sem girar o quadril.", "Volte devagar, cruzando levemente à frente da perna de apoio."], "d": "A ponta do pé fica para frente (ou levemente para baixo), nunca virada para cima.", "img": "img/ex10.jpg"}, {"n": "Abdução de quadril deitada", "s": 3, "r": 8, "x": "cada perna", "serie": "3x8 cada perna", "link": "https://www.google.com/search?tbm=isch&q=abdu%C3%A7%C3%A3o%20de%20quadril%20deitada%20de%20lado", "p": ["Deite de lado no tapete, com o corpo alinhado e a cabeça apoiada no braço.", "Perna de baixo levemente dobrada para dar estabilidade.", "Suba a perna de cima esticada, até mais ou menos 45°.", "Desça devagar sem encostar na outra perna."], "d": "Para deixar mais difícil, use caneleira. O quadril não deve rolar para trás.", "img": "img/ex11.jpg"}]}, {"l": "C", "t": "Costas e bíceps", "res": "6 exercícios · 3x8 · 20 min de cardio", "tempo": "~55 min com cardio", "ex": [{"n": "Barra fixa assistida (Graviton)", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=barra%20fixa%20graviton%20execu%C3%A7%C3%A3o", "p": ["Escolha o contrapeso: quanto mais peso, mais a máquina ajuda.", "Suba no apoio, segure a barra com as mãos um pouco mais abertas que os ombros e apoie os joelhos na plataforma.", "Puxe o corpo para cima até o queixo passar da barra, levando os cotovelos para baixo e para trás.", "Desça devagar até os braços ficarem quase esticados."], "d": "Para evoluir até a barra sem ajuda: quando fizer 8 repetições com facilidade, diminua o contrapeso.", "img": "img/ex12.jpg"}, {"n": "Puxada frontal (puxada alta)", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=puxada%20frontal%20pulley%20execu%C3%A7%C3%A3o", "p": ["Sente com as coxas presas no apoio e segure a barra com as mãos mais abertas que os ombros.", "Incline o tronco levemente para trás e abra o peito.", "Puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.", "Volte devagar até os braços esticarem."], "d": "Pense em puxar com os cotovelos, não com as mãos. Não puxe a barra atrás da nuca.", "img": "img/ex13.jpg"}, {"n": "Remada na máquina", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=remada%20m%C3%A1quina%20sentada%20execu%C3%A7%C3%A3o", "p": ["Ajuste o banco para as pegadas ficarem na altura do meio do peito e encoste o peito no apoio.", "Segure as pegadas com os braços esticados.", "Puxe levando os cotovelos para trás, rente ao corpo, e aperte as escápulas no final.", "Volte devagar, deixando as costas alongarem."], "d": "Ombros longe das orelhas o tempo todo.", "img": "img/ex14.jpg"}, {"n": "Pulldown com barra reta", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=pulldown%20barra%20reta%20polia%20execu%C3%A7%C3%A3o", "p": ["Em pé, de frente para a polia alta, segure a barra reta com as mãos na largura dos ombros.", "Incline o tronco levemente à frente, com os braços quase esticados e cotovelos levemente dobrados.", "Puxe a barra em arco até as coxas, sem dobrar mais os cotovelos.", "Volte devagar até a barra ficar na altura da cabeça."], "d": "O movimento é dos ombros, não dos cotovelos. Se os braços dobrarem, vira tríceps.", "img": "img/ex15.jpg"}, {"n": "Rosca direta na polia", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=rosca%20direta%20na%20polia%20execu%C3%A7%C3%A3o", "p": ["De frente para a polia baixa, segure a barra com as palmas para cima, na largura dos ombros.", "Cotovelos colados nas laterais do corpo.", "Suba a barra dobrando os cotovelos até perto dos ombros.", "Desça devagar até esticar os braços."], "d": "Não balance o tronco para ajudar. Se precisar, a carga está pesada demais.", "img": "img/ex16.jpg"}, {"n": "Rosca Scott com halter", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=rosca%20scott%20com%20halter%20execu%C3%A7%C3%A3o", "p": ["Sente no banco Scott com a parte de trás do braço toda apoiada na almofada.", "Segure o halter com a palma para cima e o braço quase esticado.", "Suba o halter dobrando o cotovelo até perto do ombro.", "Desça devagar, sem travar o cotovelo lá embaixo."], "d": "A descida lenta é a parte mais importante. O braço nunca sai da almofada.", "img": "img/ex17.jpg"}]}, {"l": "D", "t": "Ombro, tríceps e abdômen", "res": "8 exercícios · 5 de 3x8 e 3 de abdômen 3x15 no tapete · 20 min de cardio", "tempo": "~1h com cardio", "ex": [{"n": "Elevação lateral na polia", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=eleva%C3%A7%C3%A3o%20lateral%20na%20polia%20execu%C3%A7%C3%A3o", "p": ["De lado para a polia baixa, segure o pegador com a mão de fora (o cabo passa na frente do corpo).", "Braço levemente dobrado, tronco reto.", "Eleve o braço para o lado até a altura do ombro.", "Desça devagar."], "d": "O cotovelo lidera o movimento e não passa da altura do ombro. Faça um braço de cada vez.", "img": "img/ex18.jpg"}, {"n": "Crucifixo inverso com halteres", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=crucifixo%20inverso%20com%20halteres%20em%20p%C3%A9", "p": ["Em pé, com a testa ou o peito apoiado na parede (ou o tronco inclinado à frente), um halter em cada mão.", "Braços pendurados à frente, cotovelos levemente dobrados.", "Abra os braços para os lados até a altura dos ombros, apertando a parte de trás do ombro.", "Desça devagar."], "d": "Use pouco peso. O foco é a parte de trás do ombro, não as costas.", "img": "img/ex19.jpg"}, {"n": "Desenvolvimento com halteres", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=desenvolvimento%20com%20halteres%20sentado", "p": ["Sente num banco com encosto reto, um halter em cada mão na altura dos ombros, palmas para frente.", "Costas bem apoiadas e abdômen firme.", "Empurre os halteres para cima até quase esticar os braços.", "Desça devagar até a altura das orelhas."], "d": "Não arqueie a lombar para empurrar. Se isso acontecer, diminua a carga.", "img": "img/ex20.jpg"}, {"n": "Tríceps corda", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=tr%C3%ADceps%20corda%20polia%20execu%C3%A7%C3%A3o", "p": ["De frente para a polia alta, segure a corda com as palmas viradas uma para a outra.", "Cotovelos colados no corpo e dobrados a 90°.", "Empurre a corda para baixo até esticar os braços, abrindo as pontas no final.", "Volte devagar até os 90°, sem mexer os cotovelos."], "d": "Só o antebraço se move. Os cotovelos ficam parados ao lado do corpo.", "img": "img/ex21.jpg"}, {"n": "Tríceps testa", "s": 3, "r": 8, "x": "", "serie": "3x8", "link": "https://www.google.com/search?tbm=isch&q=tr%C3%ADceps%20testa%20barra%20w%20execu%C3%A7%C3%A3o", "p": ["Deite no banco segurando uma barra W (ou halteres) com os braços esticados acima do peito.", "Dobre só os cotovelos, descendo a barra em direção à testa.", "Estenda os braços de volta à posição inicial."], "d": "Os cotovelos apontam para o teto e não abrem para os lados. Comece com carga leve.", "img": "img/ex22.jpg"}, {"n": "Abdominal supra", "s": 3, "r": 15, "x": "", "serie": "3x15", "link": "https://www.google.com/search?tbm=isch&q=abdominal%20supra%20execu%C3%A7%C3%A3o", "p": ["Deite de costas no tapete, joelhos dobrados e pés no chão.", "Mãos atrás da cabeça (sem puxar o pescoço) ou cruzadas no peito.", "Suba o tronco tirando as escápulas do chão, contraindo o abdômen.", "Desça devagar sem relaxar por completo."], "d": "Solte o ar ao subir. Olhe para o teto, não para os joelhos.", "img": "img/ex23.jpg"}, {"n": "Abdominal remador", "s": 3, "r": 15, "x": "", "serie": "3x15", "link": "https://www.google.com/search?tbm=isch&q=abdominal%20remador%20execu%C3%A7%C3%A3o", "p": ["Sente no tapete com as pernas esticadas e o tronco levemente inclinado para trás, apoiada nas mãos ou com os braços à frente.", "Encolha: traga os joelhos em direção ao peito e, ao mesmo tempo, aproxime o tronco.", "Estique: afaste as pernas e incline o tronco para trás, sem encostar os pés no chão."], "d": "Mantenha o abdômen contraído o tempo todo. Se doer a lombar, apoie as mãos no chão.", "img": "img/ex24.jpg"}, {"n": "Russian twist com peso", "s": 3, "r": 15, "x": "cada lado", "serie": "3x15 cada lado", "link": "https://www.google.com/search?tbm=isch&q=russian%20twist%20com%20peso%20execu%C3%A7%C3%A3o", "p": ["Sente no tapete com os joelhos dobrados e o tronco inclinado para trás, uns 45°.", "Segure uma anilha, halter ou bola com as duas mãos na frente do corpo.", "Gire o tronco levando o peso para um lado, perto do quadril, e depois para o outro."], "d": "Para ficar mais difícil, tire os pés do chão. Quem gira é o tronco, não só os braços.", "img": "img/ex25.jpg"}]}];
+const STANDALONE = /github\.io$/.test(location.hostname) || location.protocol === "file:" || location.hostname === "localhost";
+const pad = n => String(n).padStart(2, "0");
+const dkey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parseD = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const fmtD = (k, o) => cap(parseD(k).toLocaleDateString("pt-BR", o || { weekday: "long", day: "numeric", month: "long" }));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+const uidGen = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const TODAY = dkey(new Date());
+const COLORS = ["#f1cdb8", "#e08a8f", "#9fd3c7", "#b9a6f2", "#f2d27c", "#8fb8f2"];
+
+/* ---------- library ---------- */
+const LIB = {};      // id -> exercise
+BUILTIN.forEach((t, ti) => t.ex.forEach((e, i) => {
+  const id = "b" + pad(ti * 10 + i);
+  LIB[id] = { id, n: e.n, grp: t.t, p: e.p, html: true, d: e.d, img: e.img, link: e.link, bi: e.n.startsWith("Bi-set") };
+}));
+function template() {
+  return BUILTIN.map((t, ti) => ({ id: "t" + t.l, l: t.l, t: t.t, cardio: 20,
+    ex: t.ex.map((e, i) => ({ e: "b" + pad(ti * 10 + i), s: e.s, r: e.r, x: e.x || "" })) }));
+}
+let custom = {};     // id -> custom exercise from db
+const ex = id => custom[id] || LIB[id] || { id, n: "Exercício removido", grp: "", p: [], d: "" };
+const imgUrl = e => e.img ? e.img : (e.imgId ? "/_blob/" + e.imgId : (e.imgData || ""));
+const imgTag = (e, cls) => { const u = imgUrl(e); return u ? `<img class="${cls || ""}" src="${esc(u)}" alt="" loading="lazy">` : `<div class="noimg ${cls || ""}">${esc((e.n || "?").charAt(0))}</div>`; };
+
+/* ---------- state ---------- */
+let profiles = {};   // pid -> profile
+let sessions = {};   // sid -> session (current profile)
+let pid = null, curT = null, view = "hoje";
+let db = null, uid = null, assets = null, mode = "local";
+let unsubS = null, pending = new Set(), saveT = null, ready = false;
+const LS = "meutreino.v2";
+function lsAll() { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } }
+function lsPut(k, v) { try { const a = lsAll(); a[k] = v; localStorage.setItem(LS, JSON.stringify(a)); } catch (e) {} }
+function setSync(t, ok) { const s = $("sync"); s.classList.toggle("ok", !!ok); s.querySelector("span").textContent = t; }
+
+const P = () => profiles[pid];
+const treinos = () => (P() && P().treinos) || [];
+const T = id => treinos().find(t => t.id === id);
+const sid = (date, tid) => date + "_" + tid;
+const isBi = item => ex(item.e).bi;
+function newSession(t) {
+  const s = { date: TODAY, tid: t.id, tl: t.l, tt: t.t, exs: t.ex.map(x => x.e), sets: {}, cardio: { ok: false, min: t.cardio || 20 }, finished: false, updated: Date.now() };
+  t.ex.forEach((x, i) => { s.sets[i] = Array.from({ length: isBi(x) ? x.s * 2 : x.s }, () => ({ kg: "", reps: x.r, ok: false })); });
+  return s;
+}
+function syncSession(s, t) { // keep today's session aligned when the ficha was edited
+  if (!t) return s;
+  const map = {}; (s.exs || []).forEach((e, i) => { if (!(e in map)) map[e] = s.sets[i]; });
+  const fresh = newSession(t); fresh.cardio = s.cardio; fresh.finished = s.finished; fresh.updated = s.updated;
+  t.ex.forEach((x, i) => { if (map[x.e]) fresh.sets[i] = map[x.e]; });
+  return fresh;
+}
+function cur() {
+  const t = T(curT); if (!t) return null;
+  const id = sid(TODAY, t.id);
+  if (!sessions[id]) sessions[id] = newSession(t);
+  else if (JSON.stringify(sessions[id].exs) !== JSON.stringify(t.ex.map(x => x.e))) sessions[id] = syncSession(sessions[id], t);
+  return sessions[id];
+}
+const anyDone = s => s && (s.finished || Object.values(s.sets || {}).some(a => a.some(x => x.ok)) || (s.cardio && s.cardio.ok));
+const exDone = (s, i) => { const a = (s.sets || {})[i] || []; return a.length > 0 && a.every(x => x.ok); };
+function lastOf(tid, eid) {
+  const list = Object.values(sessions).filter(s => s.date < TODAY && anyDone(s)).sort((a, b) => a.date < b.date ? 1 : -1);
+  for (const s of list) { const i = (s.exs || []).indexOf(eid); if (i >= 0 && s.sets[i] && s.sets[i].some(x => x.kg !== "")) return s.sets[i].map(x => x.kg); }
+  return [];
+}
+function suggested() {
+  const ts = treinos(); if (!ts.length) return null;
+  const done = Object.values(sessions).filter(s => s.date < TODAY && anyDone(s) && s.tid !== "W").sort((a, b) => a.date < b.date ? 1 : -1);
+  if (!done.length) return ts[0].id;
+  const i = ts.findIndex(t => t.id === done[0].tid);
+  return ts[(i + 1) % ts.length].id;
+}
+
+/* ---------- saving ---------- */
+function touch(id) {
+  const s = sessions[id]; s.updated = Date.now(); pending.add(id);
+  lsPut("s:" + pid, sessions); setSync("Salvando…");
+  clearTimeout(saveT); saveT = setTimeout(flush, 700);
+}
+async function flush() {
+  const ids = [...pending]; pending.clear();
+  if (mode !== "db") return setSync("Salvo neste aparelho", true);
+  try { for (const id of ids) await db.collection("profiles/" + pid + "/sessions").doc(id).set(JSON.parse(JSON.stringify(sessions[id]))); setSync("Sincronizado", true); }
+  catch (e) { setSync("Sem conexão: salvo neste aparelho"); }
+}
+async function saveProfile(p) {
+  p.updated = Date.now(); profiles[p.id] = p; lsPut("profiles", profiles);
+  if (mode === "db") { try { await db.collection("profiles").doc(p.id).set(JSON.parse(JSON.stringify(p))); } catch (e) { toast("Não consegui salvar agora"); } }
+}
+async function saveCustom(e) {
+  custom[e.id] = e; lsPut("custom", custom);
+  if (mode === "db") { try { await db.collection("exercises").doc(e.id).set(JSON.parse(JSON.stringify(e))); } catch (er) { toast("Não consegui salvar agora"); } }
+}
+
+/* ---------- header ---------- */
+function renderTop() {
+  const p = P(); const h = new Date().getHours();
+  $("hello").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + (p ? ", " + p.name : "") + " · " + fmtD(TODAY, { weekday: "short", day: "numeric", month: "short" });
+  $("ttl").textContent = { hoje: "Treino de hoje", fichas: "Minhas fichas", ex: "Exercícios", hist: "Evolução", ap: "Minha apostila" }[view];
+  $("meAv").textContent = p ? p.name.charAt(0).toUpperCase() : "+"; $("meAv").style.background = p ? p.color : "var(--grad)";
+  $("meName").textContent = p ? p.name : "Criar perfil";
+}
+
+/* ---------- hoje ---------- */
+const CK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+function ring(pc) { const c = 2 * Math.PI * 44; return `<svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" stroke="var(--ringbg)" stroke-width="10" fill="none"/><circle cx="52" cy="52" r="44" stroke="url(#g)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pc)}"/><defs><linearGradient id="g"><stop offset="0" stop-color="#f1cdb8"/><stop offset="1" stop-color="#c2506a"/></linearGradient></defs></svg>`; }
+function renderHoje() {
+  const v = $("v-hoje");
+  if (!P()) { v.innerHTML = `<div class="empty">Crie seu perfil para começar.<br><br><button class="cta" data-act="newprof" style="max-width:280px">Criar perfil</button></div>`; return; }
+  const ts = treinos();
+  if (!ts.length) { v.innerHTML = `<div class="empty">Você ainda não tem fichas.<br><br><button class="cta" data-act="newficha" style="max-width:280px">Cadastrar ficha</button></div>`; return; }
+  if (!curT || (!T(curT) && curT !== "W")) curT = suggested();
+  const sug = suggested();
+  let html = `<div class="chips">${ts.map(t => { const d = anyDone(sessions[sid(TODAY, t.id)]); return `<button class="chip ${curT === t.id ? "on" : ""}" data-t="${esc(t.id)}"><b>${esc(t.l)}</b><span>${t.id === sug ? "Sugerido" : esc(t.t)}</span>${d ? '<i class="d"></i>' : ""}</button>`; }).join("")}<button class="chip ${curT === "W" ? "on" : ""}" data-t="W"><b>+</b><span>Só cardio</span></button></div>`;
+  if (curT === "W") {
+    const id = sid(TODAY, "W"); if (!sessions[id]) sessions[id] = { date: TODAY, tid: "W", tl: "+", tt: "Cardio", exs: [], sets: {}, cardio: { ok: false, min: 60 }, finished: false, updated: Date.now() };
+    const s = sessions[id];
+    v.innerHTML = html + `<div class="hero"><div><span class="tag">Fim de semana</span><h2>Cardio longo</h2><p>Caminhada, bike ou aula. Meta de 1 hora.</p></div><div class="ring">${ring(s.cardio.ok ? 1 : 0)}<b>${s.cardio.ok ? "✓" : "0"}<small>${s.cardio.ok ? "feito" : "de 1"}</small></b></div></div>` + cardioHTML(s, "Cardio", "tempo total") + `<button class="cta" data-act="finish">${s.finished ? "Concluído ✓" : "Concluir"}</button>`;
+    return;
+  }
+  const t = T(curT), s = cur();
+  const done = t.ex.filter((x, i) => exDone(s, i)).length, tot = t.ex.length;
+  html += `<div class="hero"><div><span class="tag">${t.id === sug ? "Sugerido para hoje" : "Treino " + esc(t.l)}</span><h2>${esc(t.t)}</h2><p>${tot} exercícios · cardio ${esc(t.cardio || 20)} min</p></div>
+    <div class="ring">${ring(tot ? done / tot : 0)}<b>${done}<small>de ${tot}</small></b></div></div>`;
+  html += t.ex.map((x, i) => {
+    const e = ex(x.e), prev = lastOf(t.id, x.e), bi = isBi(x);
+    return `<div class="ex ${exDone(s, i) ? "done" : ""}"><div class="exh">${imgTag(e, "thumb")}<div class="tt"><h3>${esc(e.n)}</h3><div class="sr">${x.s}x${x.r}${x.x ? " " + esc(x.x) : ""}</div></div><button class="qi" data-info="${esc(x.e)}" aria-label="Como fazer">?</button></div>
+      <div class="sets">${(s.sets[i] || []).map((r, j) => `<div class="set"><div class="n" style="${bi ? "font-size:12px" : ""}">${bi ? (j % 2 ? "Abd " : "Adu ") + (Math.floor(j / 2) + 1) + "ª" : j + 1 + "ª"}</div>
+        <label class="fld"><input inputmode="decimal" data-k="${i}.${j}.kg" value="${esc(r.kg)}" placeholder="${esc(prev[j] ?? "")}" aria-label="Carga"><em>kg</em></label>
+        <label class="fld"><input inputmode="numeric" data-k="${i}.${j}.reps" value="${esc(r.reps)}" aria-label="Repetições"><em>reps</em></label>
+        <button class="ck ${r.ok ? "on" : ""}" data-ck="${i}.${j}" aria-label="Série feita">${CK}</button></div>`).join("")}
+      ${bi ? '<div class="bs">Adu = adutora, Abd = abdutora. Faça uma de cada em sequência e descanse depois da Abd.</div>' : ""}
+      ${prev.some(k => k !== "") ? `<div class="last">Última vez: ${prev.map(esc).join(" · ")} kg</div>` : ""}</div></div>`;
+  }).join("");
+  v.innerHTML = html + cardioHTML(s, "Cardio", "depois da musculação") + `<button class="cta" data-act="finish">${s.finished ? "Treino concluído ✓" : "Concluir treino"}</button><p class="note">Tudo é salvo automaticamente.</p>`;
+}
+function cardioHTML(s, a, b) {
+  return `<div class="cardio"><div class="tt"><h3>${a}</h3><div class="sr">${b}</div></div><input inputmode="numeric" data-k="cardio.min" value="${esc(s.cardio.min)}" aria-label="Minutos"><span class="mut">min</span><button class="ck ${s.cardio.ok ? "on" : ""}" data-ck="cardio" aria-label="Cardio feito">${CK}</button></div>`;
+}
+
+/* ---------- fichas ---------- */
+function renderFichas() {
+  const v = $("v-fichas");
+  if (!P()) { v.innerHTML = `<div class="empty">Crie um perfil primeiro.<br><br><button class="cta" data-act="newprof" style="max-width:280px">Criar perfil</button></div>`; return; }
+  v.innerHTML = treinos().map(t => `<div class="ficha"><div class="hd"><div class="lt">${esc(t.l)}</div><div><h3>${esc(t.t)}</h3><div class="sm">${t.ex.length} exercícios · cardio ${esc(t.cardio || 0)} min</div></div><button class="ed" data-edit="${esc(t.id)}">Editar</button></div>
+    <ol>${t.ex.map(x => `<li><span>${esc(ex(x.e).n)}${x.x ? ` <small class="mut">(${esc(x.x)})</small>` : ""}</span><b>${x.s}x${x.r}</b></li>`).join("")}</ol></div>`).join("") +
+    `<button class="cta" data-act="newficha">Cadastrar nova ficha</button>`;
+}
+let draft = null;
+function openEditor(tid) {
+  const t = tid ? T(tid) : null; const ts = treinos();
+  draft = t ? JSON.parse(JSON.stringify(t)) : { id: "t" + uidGen(), l: String.fromCharCode(65 + ts.length), t: "", cardio: 20, ex: [], isNew: true };
+  drawEditor();
+}
+function drawEditor() {
+  const d = draft;
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${d.isNew ? "Nova ficha" : "Editar ficha"}</h3>
+    <div style="display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px"><div><label class="lab" for="fl">Letra</label><input class="inp" id="fl" maxlength="3" value="${esc(d.l)}"></div>
+    <div><label class="lab" for="ft">Nome da ficha</label><input class="inp" id="ft" placeholder="Ex.: Posterior e glúteo" value="${esc(d.t)}"></div></div>
+    <label class="lab" for="fc">Cardio no final (min)</label><input class="inp" id="fc" inputmode="numeric" value="${esc(d.cardio)}">
+    <label class="lab">Exercícios · séries · repetições</label>
+    ${d.ex.length ? d.ex.map((x, i) => `<div class="erow"><div class="nm">${esc(ex(x.e).n)}<small>${esc(ex(x.e).grp || "")}</small></div>
+      <input inputmode="numeric" data-dx="${i}.s" value="${esc(x.s)}" aria-label="Séries"><input inputmode="numeric" data-dx="${i}.r" value="${esc(x.r)}" aria-label="Repetições">
+      <div class="mv"><button data-mv="${i}.-1" aria-label="Subir">▲</button><button data-mv="${i}.1" aria-label="Descer">▼</button></div>
+      <div class="rm"><input data-dx="${i}.x" value="${esc(x.x)}" placeholder="Observação (ex.: cada perna)"><button data-rm="${i}">Remover</button></div></div>`).join("") : '<div class="empty" style="padding:16px">Nenhum exercício ainda.</div>'}
+    <button class="btn" style="width:100%;margin-top:8px" data-act="pick">+ Adicionar exercícios</button>
+    <div class="row2">${d.isNew ? "" : '<button class="btn dan" data-act="delficha">Excluir ficha</button>'}<button class="btn pri" data-act="saveficha">Salvar ficha</button></div>`);
+}
+function readEditor() {
+  if (!draft || !$("fl")) return;
+  draft.l = $("fl").value.trim() || draft.l; draft.t = $("ft").value.trim(); draft.cardio = parseInt($("fc").value) || 0;
+}
+let picked = new Set(), pq = "";
+function openPicker() { readEditor(); picked = new Set(); pq = ""; drawPicker(); }
+function drawPicker() {
+  const list = allEx().filter(e => !pq || norm(e.n).includes(norm(pq)));
+  sheet(`<div class="grab"></div><button class="x" data-act="back" aria-label="Voltar">←</button><h3>Adicionar exercícios</h3>
+    <input class="search" id="pq" placeholder="Buscar ou digitar um exercício novo" value="${esc(pq)}" aria-label="Buscar">
+    ${aiBtn(pq, "picker")}
+    ${groupGrid(list, e => `<button class="tile ${picked.has(e.id) ? "sel" : ""}" data-pick="${esc(e.id)}">${imgTag(e)}<b>${esc(e.n)}</b><span>${esc(e.grp || "")}</span><i class="pk">✓</i></button>`)}
+    <div style="position:sticky;bottom:0;padding-top:12px;background:var(--bg2)"><button class="cta" data-act="addpicked">Adicionar ${picked.size || ""} selecionado${picked.size === 1 ? "" : "s"}</button></div>`);
+}
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function allEx() { return [...Object.values(LIB), ...Object.values(custom)]; }
+function groupGrid(list, cell) {
+  const g = {}; list.forEach(e => (g[e.grp || "Meus exercícios"] = g[e.grp || "Meus exercícios"] || []).push(e));
+  const keys = Object.keys(g);
+  return keys.length ? keys.map(k => `<div class="grp">${esc(k)}</div><div class="grid">${g[k].map(cell).join("")}</div>`).join("") : '<div class="empty" style="margin-top:12px">Nada encontrado.</div>';
+}
+
+/* ---------- novo exercício ---------- */
+let exDraft = null, exBack = null;
+function openNewEx(back, base) {
+  exBack = back; exDraft = base ? JSON.parse(JSON.stringify(base)) : { id: "c" + uidGen(), n: "", grp: "", p: [], d: "", imgId: "", link: "", isNew: true };
+  const found = exDraft.found; delete exDraft.found;
+  const e = exDraft;
+  sheet(`<div class="grab"></div><button class="x" data-act="exback" aria-label="Voltar">←</button><h3>${e.isNew ? "Novo exercício" : "Editar exercício"}</h3>
+    ${found ? '<div class="tip" style="margin-bottom:6px"><b>Encontrado.</b> Confira e ajuste o que quiser antes de salvar. Para a foto, use “Ver fotos” e salve a imagem que preferir no celular.</div>' : ""}
+    <label class="lab" for="en">Nome</label><input class="inp" id="en" value="${esc(e.n)}" placeholder="Ex.: Stiff com halteres">
+    <label class="lab" for="eg">Grupo</label><input class="inp" id="eg" value="${esc(e.grp)}" placeholder="Ex.: Posterior e glúteo" list="grps"><datalist id="grps">${[...new Set(allEx().map(x => x.grp).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join("")}</datalist>
+    <label class="lab">Foto ou ilustração</label><div class="up" id="upbox">${imgTag(e)}<div><input type="file" id="ef" accept="image/*" ${assets || STANDALONE ? "" : "disabled"}><div class="mut" style="font-size:12px;margin-top:4px">${assets || STANDALONE ? "Escolha uma imagem do celular." : "Envio de fotos disponível só para quem edita o app."}</div></div></div>
+    ${e.link ? `<a class="lnk" style="margin-top:8px" href="${esc(e.link)}" target="_blank" rel="noopener">Ver fotos deste exercício ↗</a>` : ""}
+    <label class="lab" for="ep">Como fazer (um passo por linha)</label><textarea class="ta" id="ep">${esc((e.p || []).join("\n"))}</textarea>
+    <label class="lab" for="ed">Dica</label><input class="inp" id="ed" value="${esc(e.d)}">
+    <div class="row2"><button class="btn pri" data-act="saveex">Salvar exercício</button></div>`);
+}
+
+/* ---------- busca de exercício novo ---------- */
+function aiBtn(term, from) {
+  const t = String(term || "").trim();
+  if (STANDALONE) return t.length > 2 ? `<button class="btn pri" style="width:100%;margin-top:10px" data-act="${from === "picker" ? "newex" : "newex2"}">Cadastrar “${esc(t)}”</button>` : `<p class="note" style="margin:8px 0 0">Não achou? Digite o nome e cadastre o exercício.</p>`;
+  return t.length > 2
+    ? `<button class="btn pri" style="width:100%;margin-top:10px" data-ai="${esc(from)}">Encontrar “${esc(t)}” e adicionar à biblioteca</button><button class="btn" style="width:100%;margin-top:8px;font-size:14px;min-height:44px" data-act="${from === "picker" ? "newex" : "newex2"}">Prefiro cadastrar à mão</button>`
+    : `<p class="note" style="margin:8px 0 0">Não achou? Digite o nome de qualquer exercício e o app encontra o passo a passo para você.</p>`;
+}
+async function findExercise(term, from) {
+  sheet(`<div class="grab"></div><h3>Procurando “${esc(term)}”…</h3><p class="mut">Montando o nome certo, o grupo muscular, o passo a passo e a dica.</p><div class="prog2"><i></i></div>`);
+  let r = null;
+  try {
+    const sample = await claude.use("sample");
+    if (!sample) throw { message: "A busca não está disponível aqui." };
+    const groups = [...new Set(allEx().map(x => x.grp).filter(Boolean))];
+    r = await sample.json(`Você é um educador físico brasileiro. A pessoa digitou o nome de um exercício de academia: "${term}".
+Identifique o exercício (corrija erros de digitação, use o nome mais comum no Brasil) e responda SOMENTE com JSON neste formato:
+{"encontrado": true, "nome": "nome do exercício", "grupo": "grupo", "passos": ["passo 1", "passo 2", "passo 3", "passo 4"], "dica": "uma dica curta de execução segura", "busca": "termo para buscar fotos do exercício"}
+Regras: escreva em português do Brasil, para uma pessoa leiga, frases curtas. "grupo" deve ser um destes se servir: ${JSON.stringify(groups)}; senão crie um curto no mesmo estilo. 3 a 5 passos. Se não for um exercício físico reconhecível, responda {"encontrado": false}.`, { modelTier: "default" });
+  } catch (e) { sheet(`<div class="grab"></div><h3>Não consegui buscar agora</h3><p class="mut">${esc((e && e.message) || "Tente de novo em instantes.")}</p><div class="row2"><button class="btn" data-act="close">Fechar</button></div>`); return; }
+  if (!r || !r.encontrado) { sheet(`<div class="grab"></div><h3>Não encontrei esse exercício</h3><p class="mut">Confira o nome e tente de novo.</p><div class="row2"><button class="btn" data-act="${from === "picker" ? "repick" : "close"}">Voltar</button></div>`); return; }
+  const link = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(String(r.busca || r.nome) + " exercício");
+  openNewEx(from === "picker" ? "picker" : null, { id: "c" + uidGen(), n: String(r.nome || term), grp: String(r.grupo || ""), p: (Array.isArray(r.passos) ? r.passos : []).map(String).slice(0, 6), d: String(r.dica || ""), imgId: "", link, isNew: true, found: true });
+}
+
+function shrink(file) {
+  return new Promise(res => { const u = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { const k = Math.min(1, 520 / im.naturalWidth); const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", .8)); };
+    im.onerror = () => res(null); im.src = u; });
+}
+
+/* ---------- PDF ---------- */
+function loadJsPDF() {
+  if (window.jspdf) return Promise.resolve();
+  return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Não consegui carregar o gerador de PDF.")); document.head.appendChild(sc); });
+}
+function toJpeg(url) {
+  return new Promise(res => {
+    const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); try { res({ d: c.toDataURL("image/jpeg", .88), w: c.width, h: c.height }); } catch (e) { res(null); } };
+    im.onerror = () => res(null); im.src = url;
+  });
+}
+const plain = t => String(t || "").replace(/<[^>]+>/g, "").replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+async function makePDF() {
+  const btn = $("mkpdf"); const p = P(); if (!p) return;
+  btn.disabled = true; btn.textContent = "Montando a apostila…";
+  try {
+    await loadJsPDF();
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const W = 210, H = 297, M = 16; const PL = [43, 34, 51], RO = [200, 84, 107], BL = [247, 238, 240], MU = [125, 113, 134];
+    const ts = treinos();
+    const foot = () => { const n = doc.getNumberOfPages(); doc.setFontSize(8); doc.setTextColor(...MU); doc.text("Apostila de " + plain(p.name), M, H - 8); doc.text(String(n), W - M, H - 8, { align: "right" }); };
+    // capa
+    doc.setFillColor(...PL); doc.rect(0, 0, W, H, "F"); doc.setFillColor(...RO); doc.rect(0, 0, W, 8, "F");
+    doc.setDrawColor(...RO); doc.setLineWidth(5); doc.circle(185, 140, 60, "S");
+    doc.setTextColor(233, 167, 180); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("PROGRAMA DE " + ts.length + " DIA" + (ts.length === 1 ? "" : "S"), 22, 95);
+    doc.setTextColor(255, 255, 255); doc.setFontSize(44); doc.text("Apostila", 22, 115); doc.text("de Treino", 22, 132);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(13); doc.setTextColor(220, 211, 224);
+    let y = 150; ts.forEach(t => { doc.text(plain(t.l) + "  " + plain(t.t), 22, y); y += 8; });
+    doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(255, 255, 255); doc.text(plain(p.name), 22, H - 32);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(207, 196, 214); doc.text(fmtD(TODAY, { month: "long", year: "numeric" }), 22, H - 24);
+    // fichas
+    const head = (txt, sub) => { doc.addPage(); doc.setTextColor(...PL); doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.text(txt, M, 26); if (sub) { doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(...MU); doc.text(sub, M, 33); } return 42; };
+    y = head("Seus treinos", "Séries x repetições de cada exercício. Suba a carga a cada série até o máximo com boa execução.");
+    for (const t of ts) {
+      const need = 16 + t.ex.length * 8 + 10; if (y + need > H - 18) { foot(); y = head("Seus treinos"); }
+      doc.setFillColor(...PL); doc.roundedRect(M, y, W - 2 * M, 11, 2, 2, "F"); doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(12);
+      doc.text("Treino " + plain(t.l) + " – " + plain(t.t), M + 4, y + 7.5); doc.setFontSize(9); doc.text("SÉRIES", W - M - 34, y + 7.2, { align: "center" }); doc.text("REPS", W - M - 12, y + 7.2, { align: "center" }); y += 11;
+      t.ex.forEach((x, i) => { const e = ex(x.e); doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...RO); doc.text(String(i + 1), M + 4, y + 5.6);
+        doc.setFont("helvetica", "normal"); doc.setTextColor(...PL); const nm = plain(e.n) + (x.x ? " (" + plain(x.x) + ")" : ""); doc.text(doc.splitTextToSize(nm, W - 2 * M - 60)[0], M + 11, y + 5.6);
+        doc.setFont("helvetica", "bold"); doc.text(String(x.s), W - M - 34, y + 5.6, { align: "center" }); doc.text(String(x.r), W - M - 12, y + 5.6, { align: "center" });
+        doc.setDrawColor(234, 223, 227); doc.setLineWidth(.3); doc.line(M, y + 8, W - M, y + 8); y += 8; });
+      doc.setFillColor(...BL); doc.rect(M, y, W - 2 * M, 8, "F"); doc.setTextColor(...RO); doc.setFont("helvetica", "bold"); doc.text("Cardio", M + 11, y + 5.5); doc.text((t.cardio || 0) + " min", W - M - 23, y + 5.5, { align: "center" }); y += 16;
+    }
+    foot();
+    // exercícios
+    y = head("Como fazer cada exercício", "Passo a passo e a dica principal de cada movimento.");
+    const seen = new Set(); let k = 0; const all = ts.flatMap(t => t.ex.map(x => x.e)).filter(id => !seen.has(id) && seen.add(id));
+    for (const id of all) {
+      const e = ex(id); btn.textContent = "Montando a apostila… " + (++k) + "/" + all.length;
+      doc.setFontSize(10); const steps = (e.p || []).map((s, i) => doc.splitTextToSize((i + 1) + ". " + plain(s), W - 2 * M - 70));
+      const tip = e.d ? doc.splitTextToSize("Dica: " + plain(e.d), W - 2 * M - 74) : [];
+      const hTxt = 9 + steps.reduce((a, l) => a + l.length * 4.4 + 1, 0) + (tip.length ? tip.length * 4.3 + 6 : 0);
+      const hBox = Math.max(44, hTxt) + 6; if (y + hBox > H - 18) { foot(); y = head("Como fazer cada exercício"); }
+      const u = imgUrl(e); const im = u ? await toJpeg(u) : null;
+      if (im) { const bw = 60, bh = 40, r = Math.min(bw / im.w, bh / im.h); const iw = im.w * r, ih = im.h * r; doc.setDrawColor(234, 223, 227); doc.roundedRect(M, y, bw, bh, 2, 2, "S"); doc.addImage(im.d, "JPEG", M + (bw - iw) / 2, y + (bh - ih) / 2, iw, ih); }
+      else { doc.setFillColor(...BL); doc.roundedRect(M, y, 60, 40, 2, 2, "F"); }
+      let ty = y + 5; const tx = M + 66; doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...PL); doc.text(plain(e.n), tx, ty); ty += 6;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); steps.forEach(l => { doc.text(l, tx, ty); ty += l.length * 4.4 + 1; });
+      if (tip.length) { ty += 1; doc.setFillColor(...BL); doc.rect(tx, ty - 3.5, W - M - tx, tip.length * 4.3 + 3, "F"); doc.setFillColor(...RO); doc.rect(tx, ty - 3.5, 1, tip.length * 4.3 + 3, "F"); doc.setTextColor(...PL); doc.text(tip, tx + 3, ty); ty += tip.length * 4.3 + 3; }
+      y = Math.max(y + 44, ty) + 4; doc.setDrawColor(234, 223, 227); doc.line(M, y - 2, W - M, y - 2); y += 3;
+    }
+    foot();
+    const blob = doc.output("blob"); const fname = "Apostila de Treino - " + plain(p.name).replace(/[^\p{L}\p{N} _-]/gu, "") + ".pdf";
+    const dl = STANDALONE ? null : await claude.use("downloads").catch(() => null);
+    if (dl) { await dl.save({ filename: fname, data: blob }); toast("Apostila pronta"); }
+    else { const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); toast("Apostila pronta"); }
+  } catch (e) { toast((e && e.message) || "Não consegui criar o PDF"); }
+  btn.disabled = false; btn.textContent = "Criar minha apostila em PDF";
+}
+
+/* ---------- exercícios ---------- */
+let q = "";
+function renderEx() {
+  const v = $("v-ex");
+  if (!v.querySelector("#q")) v.innerHTML = `<input class="search" id="q" placeholder="Buscar ou digitar um exercício novo" aria-label="Buscar exercício"><div id="aib"></div><div id="exl"></div>`;
+  $("aib").innerHTML = aiBtn(q, "lib");
+  const list = allEx().filter(e => !q || norm(e.n).includes(norm(q)));
+  $("exl").innerHTML = groupGrid(list, e => `<button class="tile" data-info="${esc(e.id)}">${imgTag(e)}<b>${esc(e.n)}</b><span>${custom[e.id] ? "Criado por você" : esc(e.grp)}</span></button>`);
+}
+function stepsHTML(e) { return (e.p || []).map(p => `<li>${e.html ? p : esc(p)}</li>`).join(""); }
+function openInfo(id) {
+  const e = ex(id);
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><div class="mut" style="font-size:13px;font-weight:600">${esc(e.grp || "")}</div>
+    <h3>${esc(e.n)}</h3>${imgUrl(e) ? `<img class="bigimg" src="${esc(imgUrl(e))}" alt="">` : ""}
+    ${e.p && e.p.length ? `<ol>${stepsHTML(e)}</ol>` : '<p class="mut">Sem passo a passo cadastrado.</p>'}
+    ${e.d ? `<div class="tip"><b>Dica:</b> ${esc(e.d)}</div>` : ""}
+    ${e.link ? `<a class="lnk" href="${esc(e.link)}" target="_blank" rel="noopener">Ver mais fotos ↗</a>` : ""}
+    ${custom[id] ? `<div class="row2"><button class="btn" data-editex="${esc(id)}">Editar exercício</button></div>` : ""}`);
+}
+
+/* ---------- evolução ---------- */
+let evoSel = null;
+function renderHist() {
+  const v = $("v-hist");
+  if (!P()) { v.innerHTML = '<div class="empty">Crie um perfil para ver sua evolução.</div>'; return; }
+  const all = Object.values(sessions).filter(anyDone).sort((a, b) => a.date < b.date ? 1 : -1);
+  const now = new Date(), dow = (now.getDay() + 6) % 7;
+  const days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow + i));
+  const by = {}; all.forEach(s => (by[s.date] = by[s.date] || []).push(s.tl || "+"));
+  const dn = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+  const exIds = [...new Set(treinos().flatMap(t => t.ex.map(x => x.e)))];
+  if (!evoSel || !exIds.includes(evoSel)) evoSel = exIds[0];
+  const pts = all.filter(s => (s.exs || []).includes(evoSel)).map(s => { const a = s.sets[(s.exs || []).indexOf(evoSel)] || []; const n = a.map(x => parseFloat(String(x.kg).replace(",", "."))).filter(x => !isNaN(x)); return { d: s.date, kg: n.length ? Math.max(...n) : null }; }).filter(p => p.kg !== null).reverse().slice(-12);
+  const mx = Math.max(1, ...pts.map(p => p.kg));
+  v.innerHTML = `<div class="stats"><div class="stat"><b class="gt">${days.filter(d => by[dkey(d)]).length}</b><span>dias nesta semana</span></div><div class="stat"><b class="gt">${all.filter(s => s.date.slice(0, 7) === TODAY.slice(0, 7)).length}</b><span>treinos no mês</span></div><div class="stat"><b class="gt">${all.length}</b><span>no total</span></div></div>
+    <div class="wk">${days.map((d, i) => { const k = dkey(d), x = by[k]; return `<div>${dn[i]}<i class="${x ? "on" : ""}">${x ? esc(x.join("")) : d.getDate()}</i></div>`; }).join("")}</div>
+    <h2 class="sec">Evolução de carga</h2><div class="evo">${exIds.length ? `<select id="evo" aria-label="Exercício">${exIds.map(id => `<option value="${esc(id)}" ${id === evoSel ? "selected" : ""}>${esc(ex(id).n)}</option>`).join("")}</select>` : ""}
+    ${pts.length ? pts.map(p => `<div class="bar"><span>${fmtD(p.d, { day: "numeric", month: "short" })}</span><i style="width:${Math.max(4, p.kg / mx * 100)}%"></i><b>${p.kg} kg</b></div>`).join("") : '<div class="empty" style="margin-top:8px">Ainda sem cargas anotadas neste exercício.</div>'}</div>
+    <h2 class="sec">Histórico</h2>
+    ${all.length ? all.map(s => { const n = (s.exs || []).filter((e, i) => exDone(s, i)).length; return `<div class="hist"><div class="lt">${esc(s.tl || "+")}</div><div class="tt"><b>${fmtD(s.date)}</b><div>${s.exs && s.exs.length ? `${esc(s.tt)} · ${n}/${s.exs.length} exercícios` : "Cardio longo"}${s.cardio && s.cardio.ok ? ` · cardio ${esc(s.cardio.min)} min` : ""}</div></div>${s.date === TODAY ? `<button data-open="${esc(s.tid)}">Abrir</button>` : ""}</div>`; }).join("") : '<div class="empty">Seu primeiro treino aparece aqui quando você marcar uma série.</div>'}`;
+}
+
+/* ---------- apostila ---------- */
+function renderAp() {
+  const v = $("v-ap"), p = P();
+  if (!p) { v.innerHTML = '<div class="empty">Crie um perfil para gerar sua apostila.</div>'; return; }
+  const ts = treinos(), seen = new Set();
+  v.innerHTML = `<button class="cta" data-act="mkpdf" id="mkpdf">Criar minha apostila em PDF</button><p class="note" style="margin:-2px 0 14px">Gera a apostila de ${esc(p.name)} com as fichas e o passo a passo ilustrado de cada exercício.</p><div class="book"><div class="cover"><div class="rg"></div><small>Programa de ${ts.length} dia${ts.length === 1 ? "" : "s"}</small><h2>Apostila de<br>${esc(p.name)}</h2><p>Montada a partir das suas fichas. Muda sozinha quando você edita um treino.</p></div>
+    <div class="pg"><h3>Seus treinos</h3>${ts.map(t => `<table><tr><th colspan="2">Treino ${esc(t.l)} – ${esc(t.t)}</th><th class="c">Séries</th><th class="c">Reps</th></tr>${t.ex.map((x, i) => `<tr><td style="color:#c8546b;font-weight:800;width:20px">${i + 1}</td><td>${esc(ex(x.e).n)}${x.x ? ` <span style="color:#8a7d92">(${esc(x.x)})</span>` : ""}</td><td class="c">${x.s}</td><td class="c">${x.r}</td></tr>`).join("")}<tr><td></td><td style="color:#c8546b;font-weight:700">Cardio</td><td class="c" colspan="2">${esc(t.cardio || 0)} min</td></tr></table>`).join("") || "<p>Nenhuma ficha cadastrada.</p>"}
+    <h3>Como fazer cada exercício</h3>${ts.map(t => t.ex.filter(x => !seen.has(x.e) && seen.add(x.e)).map(x => { const e = ex(x.e); return `<div class="bx">${imgUrl(e) ? `<img src="${esc(imgUrl(e))}" alt="" loading="lazy">` : '<div class="noimg"></div>'}<div><h4>${esc(e.n)}</h4>${e.p && e.p.length ? `<ol>${stepsHTML(e)}</ol>` : ""}${e.d ? `<div class="tp"><b>Dica:</b> ${esc(e.d)}</div>` : ""}</div></div>`; }).join("")).join("")}</div></div>
+    <a class="pdf" href="apostila.pdf" target="_blank" rel="noopener"><span class="lt" style="width:44px;height:44px;font-size:13px">PDF</span><span style="flex:1"><b style="color:var(--ink)">Apostila original (modelo A, B, C e D)</b><span>Versão para imprimir do programa A, B, C e D</span></span><span class="mut">↗</span></a>`;
+}
+
+/* ---------- profiles ---------- */
+function openProfiles() {
+  const list = Object.values(profiles).sort((a, b) => (a.created || 0) - (b.created || 0));
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Perfis</h3>
+    <div class="plist">${list.map(p => `<button class="pr ${p.id === pid ? "on" : ""}" data-prof="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><b>${esc(p.name)}</b><span class="mut" style="font-size:13px">${(p.treinos || []).length} fichas</span></button>`).join("") || '<p class="mut">Nenhum perfil ainda.</p>'}</div>
+    <button class="cta" data-act="newprof">+ Novo perfil</button>
+    ${P() ? `<div class="row2"><button class="btn" data-act="editprof">Editar ${esc(P().name)}</button><button class="btn" data-act="import">Trazer treinos já marcados</button></div>` : ""}
+    <label class="lab">Aparência</label><div class="opt">${[["light","Claro"],["dark","Escuro"],["auto","Automático"]].map(([k,l]) => `<button data-mode="${k}" class="${theme === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    <p class="note" style="margin-top:14px">${STANDALONE ? "Os treinos ficam salvos neste celular." : "Quem tem acesso ao app vê todos os perfis. Cada pessoa escolhe o seu."}</p>`);
+}
+let pDraft = null;
+function openProfileForm(edit) {
+  pDraft = edit ? JSON.parse(JSON.stringify(P())) : { id: "p" + uidGen(), name: "", color: COLORS[Object.keys(profiles).length % COLORS.length], treinos: [], created: Date.now(), start: "modelo", isNew: true };
+  const d = pDraft;
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${d.isNew ? "Novo perfil" : "Editar perfil"}</h3>
+    <label class="lab" for="pnm">Nome</label><input class="inp" id="pnm" value="${esc(d.name)}" placeholder="Ex.: Dani">
+    <label class="lab">Cor</label><div class="colors">${COLORS.map(c => `<button data-col="${c}" class="${c === d.color ? "on" : ""}" style="background:${c}" aria-label="Cor"></button>`).join("")}</div>
+    ${d.isNew ? `<label class="lab">Começar com</label><div class="opt"><button data-start="modelo" class="${d.start === "modelo" ? "on" : ""}">Fichas A, B, C e D da apostila</button><button data-start="vazio" class="${d.start === "vazio" ? "on" : ""}">Sem fichas (cadastrar depois)</button></div>` : ""}
+    <div class="row2">${d.isNew ? "" : '<button class="btn dan" data-act="delprof">Excluir perfil</button>'}<button class="btn pri" data-act="saveprof">Salvar</button></div>`);
+}
+function confirmBox(msg, yes, fn) {
+  sheet(`<div class="grab"></div><h3>${esc(msg)}</h3><p class="mut">Não dá para desfazer.</p><div class="row2"><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="yes">${esc(yes)}</button></div>`);
+  $("yes").onclick = fn;
+}
+function choose(id) {
+  pid = id; try { localStorage.setItem("meutreino.pid", id); } catch (e) {}
+  sessions = lsAll()["s:" + id] || {}; curT = null; subSessions(); render();
+}
+
+/* ---------- sheet / nav ---------- */
+function sheet(h) { $("pn").innerHTML = h; $("sheet").classList.add("on"); $("pn").scrollTop = 0; }
+function closeSheet() { $("sheet").classList.remove("on"); }
+function show(vw) {
+  view = vw;
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + vw));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === vw));
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  renderTop();
+  ({ hoje: renderHoje, fichas: renderFichas, ex: renderEx, hist: renderHist, ap: renderAp })[view]();
+}
+
+/* ---------- timer ---------- */
+let tEnd = 0, tInt = null;
+function startTimer(sec) { tEnd = Date.now() + sec * 1000; $("timer").classList.add("on"); clearInterval(tInt); tick(); tInt = setInterval(tick, 250); }
+function tick() { const l = Math.max(0, Math.round((tEnd - Date.now()) / 1000)); $("tleft").textContent = Math.floor(l / 60) + ":" + pad(l % 60); if (!l) { clearInterval(tInt); $("tleft").textContent = "Bora!"; setTimeout(() => $("timer").classList.remove("on"), 2500); } }
+$("tplus").onclick = () => startTimer(Math.max(0, Math.round((tEnd - Date.now()) / 1000)) + 30);
+$("tstop").onclick = () => { clearInterval(tInt); $("timer").classList.remove("on"); };
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2300); }
+
+/* ---------- events ---------- */
+document.addEventListener("input", ev => {
+  const el = ev.target;
+  if (el.id === "q") { q = el.value; return renderEx(); }
+  if (el.id === "pq") { pq = el.value; const pos = el.selectionStart; drawPicker(); const n = $("pq"); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if (el.dataset.dx) { const [i, f] = el.dataset.dx.split("."); draft.ex[i][f] = f === "x" ? el.value : (parseInt(el.value) || 0); return; }
+  const k = el.dataset.k; if (!k) return;
+  const s = curT === "W" ? sessions[sid(TODAY, "W")] : cur();
+  if (k === "cardio.min") s.cardio.min = el.value; else { const [i, j, f] = k.split("."); s.sets[i][j][f] = el.value; }
+  touch(sid(TODAY, curT));
+});
+document.addEventListener("change", async ev => {
+  if (ev.target.id === "evo") { evoSel = ev.target.value; return renderHist(); }
+  if (ev.target.id === "ef" && ev.target.files[0]) {
+    const f = ev.target.files[0]; $("upbox").querySelector("img,.noimg").outerHTML = '<div class="noimg">…</div>';
+    if (!assets) { const d = await shrink(f); if (d) { exDraft.imgData = d; $("upbox").querySelector(".noimg").outerHTML = `<img src="${d}" alt="">`; } else toast("Não consegui ler a foto"); return; }
+    try { const r = await assets.upload(f); exDraft.imgId = r.id; $("upbox").querySelector(".noimg").outerHTML = `<img src="${esc("/_blob/" + r.id)}" alt="">`; }
+    catch (e) { toast((e && e.message) || "Não consegui enviar a foto"); }
+  }
+});
+document.addEventListener("click", async ev => {
+  if (ev.target.id === "sheet") return closeSheet();
+  const b = ev.target.closest("button,[data-info]"); if (!b) return;
+  const a = b.dataset;
+  if (a.v) return show(a.v);
+  if (b.id === "meBtn") return openProfiles();
+  if (b.id === "thmBtn") return setTheme(isDark() ? "light" : "dark");
+  if (a.mode) { setTheme(a.mode); document.querySelectorAll("[data-mode]").forEach(x => x.tagName === "BUTTON" && x.classList.toggle("on", x.dataset.mode === a.mode)); return; }
+  if (a.t) { curT = a.t; return renderHoje(); }
+  if (a.info) return openInfo(a.info);
+  if (a.open) { curT = a.open; return show("hoje"); }
+  if (a.prof) { closeSheet(); return choose(a.prof); }
+  if (a.edit) return openEditor(a.edit);
+  if (a.editex) return openNewEx(null, custom[a.editex]);
+  if (a.col) { pDraft.name = $("pnm").value; pDraft.color = a.col; return openProfileFormKeep(); }
+  if (a.start) { pDraft.name = $("pnm").value; pDraft.start = a.start; return openProfileFormKeep(); }
+  if (a.mv) { readEditor(); const [i, dir] = a.mv.split(".").map(Number); const j = i + dir; if (j < 0 || j >= draft.ex.length) return; [draft.ex[i], draft.ex[j]] = [draft.ex[j], draft.ex[i]]; return drawEditor(); }
+  if (a.rm) { readEditor(); draft.ex.splice(+a.rm, 1); return drawEditor(); }
+  if (a.ai) { const term = (a.ai === "picker" ? pq : q).trim(); if (a.ai === "picker") readEditor(); return findExercise(term, a.ai); }
+  if (a.pick) { picked.has(a.pick) ? picked.delete(a.pick) : picked.add(a.pick); return drawPicker(); }
+  if (a.ck) {
+    const s = curT === "W" ? sessions[sid(TODAY, "W")] : cur();
+    if (a.ck === "cardio") s.cardio.ok = !s.cardio.ok;
+    else { const [i, j] = a.ck.split(".").map(Number); const r = s.sets[i][j]; r.ok = !r.ok;
+      if (r.ok) { if (!r.kg) { const inp = document.querySelector(`[data-k="${i}.${j}.kg"]`); if (inp && inp.placeholder) r.kg = inp.placeholder; } const x = T(curT).ex[i]; if (!isBi(x) || j % 2) startTimer(90); } }
+    touch(sid(TODAY, curT)); return renderHoje();
+  }
+  switch (a.act) {
+    case "close": return closeSheet();
+    case "repick": return drawPicker();
+    case "mkpdf": return makePDF();
+    case "back": return drawEditor();
+    case "exback": return exBack === "picker" ? drawPicker() : closeSheet();
+    case "finish": { const s = sessions[sid(TODAY, curT)]; s.finished = !s.finished; touch(sid(TODAY, curT)); renderHoje(); if (s.finished) { $("timer").classList.remove("on"); toast("Treino concluído. Mandou bem!"); } return; }
+    case "newficha": return openEditor(null);
+    case "pick": return openPicker();
+    case "addpicked": picked.forEach(id => { const e = ex(id); draft.ex.push({ e: id, s: 3, r: /abdominal|russian|prancha/i.test(e.n) ? 15 : 8, x: "" }); }); return drawEditor();
+    case "saveficha": {
+      readEditor(); if (!draft.t) { toast("Dê um nome para a ficha"); return; }
+      const p = P(); const d = { ...draft }; delete d.isNew;
+      const i = p.treinos.findIndex(t => t.id === d.id); if (i >= 0) p.treinos[i] = d; else p.treinos.push(d);
+      await saveProfile(p); closeSheet(); toast("Ficha salva"); return render();
+    }
+    case "delficha": return confirmBox("Excluir a ficha " + draft.l + "?", "Excluir", async () => { const p = P(); p.treinos = p.treinos.filter(t => t.id !== draft.id); await saveProfile(p); closeSheet(); render(); });
+    case "newex": readEditor(); return openNewEx("picker", { id: "c" + uidGen(), n: pq.trim(), grp: "", p: [], d: "", imgId: "", link: pq.trim() ? "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(pq.trim() + " exercício") : "", isNew: true });
+    case "newex2": return openNewEx(null, { id: "c" + uidGen(), n: q.trim(), grp: "", p: [], d: "", imgId: "", link: q.trim() ? "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q.trim() + " exercício") : "", isNew: true });
+    case "saveex": {
+      const e = exDraft; e.n = $("en").value.trim(); e.grp = $("eg").value.trim(); e.p = $("ep").value.split("\n").map(s => s.trim()).filter(Boolean); e.d = $("ed").value.trim();
+      if (!e.n) return toast("Dê um nome ao exercício");
+      delete e.isNew; delete e.found; await saveCustom(e); toast("Exercício salvo");
+      if (exBack === "picker") { picked.add(e.id); return drawPicker(); }
+      closeSheet(); return render();
+    }
+    case "newprof": return openProfileForm(false);
+    case "editprof": return openProfileForm(true);
+    case "saveprof": {
+      const d = pDraft; d.name = $("pnm").value.trim(); if (!d.name) return toast("Escreva um nome");
+      if (d.isNew && d.start === "modelo") d.treinos = template();
+      delete d.isNew; delete d.start; await saveProfile(d); closeSheet(); toast("Perfil salvo"); return choose(d.id);
+    }
+    case "delprof": return confirmBox("Excluir o perfil " + P().name + "?", "Excluir", async () => {
+      const id = pid; delete profiles[id]; lsPut("profiles", profiles);
+      if (mode === "db") { try { await db.collection("profiles").doc(id).delete(); } catch (e) {} }
+      pid = null; closeSheet(); const n = Object.keys(profiles)[0]; n ? choose(n) : render();
+    });
+    case "import": return importOld();
+  }
+});
+function openProfileFormKeep() {
+  const d = pDraft; const isNew = d.isNew;
+  const keep = JSON.parse(JSON.stringify(d)); openProfileForm(!isNew); pDraft = keep; if (isNew) pDraft.isNew = true;
+  sheet($("pn").innerHTML); // redraw with kept values
+  $("pnm").value = keep.name;
+  document.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x.dataset.col === keep.color));
+  document.querySelectorAll("[data-start]").forEach(x => x.classList.toggle("on", x.dataset.start === keep.start));
+}
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheet(); });
+
+/* ---------- import from v1 ---------- */
+async function importOld() {
+  const p = P(); let old = {};
+  try { old = JSON.parse(localStorage.getItem("meutreino.sessions.v1") || "{}"); } catch (e) {}
+  if (mode === "db") { try { const snap = await db.collection("data/users/" + uid).get(); snap.docs.forEach(d => { old[d.id] = JSON.parse(JSON.stringify(d.data())); }); } catch (e) {} }
+  let n = 0;
+  for (const s of Object.values(old)) {
+    if (!anyDone(s)) continue;
+    const t = s.t === "W" ? null : p.treinos.find(x => x.l === s.t); if (s.t !== "W" && !t) continue;
+    const tid = t ? t.id : "W", id = sid(s.date, tid); if (sessions[id]) continue;
+    sessions[id] = { date: s.date, tid, tl: t ? t.l : "+", tt: t ? t.t : "Cardio", exs: t ? t.ex.map(x => x.e) : [], sets: s.sets || {}, cardio: s.cardio || { ok: false, min: 20 }, finished: !!s.finished, updated: Date.now() };
+    pending.add(id); n++;
+  }
+  lsPut("s:" + pid, sessions); flush(); closeSheet(); render();
+  toast(n ? n + " treino" + (n > 1 ? "s" : "") + " trazido" + (n > 1 ? "s" : "") : "Nada novo para trazer");
+}
+
+/* ---------- theme ---------- */
+let theme = "light";
+try { theme = localStorage.getItem("meutreino.theme") || "light"; } catch (e) {}
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+const MOON = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+function isDark() { return theme === "dark" || (theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); }
+function applyTheme() { document.documentElement.dataset.mode = theme; $("thmIc").innerHTML = isDark() ? SUN : MOON; }
+function setTheme(t) { theme = t; try { localStorage.setItem("meutreino.theme", t); } catch (e) {} applyTheme(); }
+applyTheme();
+
+/* ---------- start ---------- */
+const st = lsAll(); profiles = st.profiles || {}; custom = st.custom || {};
+try { pid = localStorage.getItem("meutreino.pid"); } catch (e) {}
+if (!profiles[pid]) pid = Object.keys(profiles)[0] || null;
+sessions = (pid && st["s:" + pid]) || {};
+setSync("Salvo neste aparelho", true);
+render();
+
+function subSessions() {
+  if (unsubS) { try { unsubS(); } catch (e) {} unsubS = null; }
+  if (mode !== "db" || !pid) return;
+  const my = pid;
+  unsubS = db.collection("profiles/" + my + "/sessions").onSnapshot(snap => {
+    if (my !== pid) return;
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+    snap.docs.forEach(d => { if (pending.has(d.id)) return; const r = JSON.parse(JSON.stringify(d.data())); if (!sessions[d.id] || (sessions[d.id].updated || 0) <= (r.updated || 0)) sessions[d.id] = r; });
+    lsPut("s:" + my, sessions); setSync("Sincronizado", true);
+    const a = document.activeElement; if (!(a && a.dataset && a.dataset.k) && !$("sheet").classList.contains("on")) render();
+  }, () => setSync("Sem conexão: salvo neste aparelho"));
+}
+(async () => {
+  try {
+    const dbx = await claude.use("db"); if (!dbx) return;
+    db = dbx; mode = "db";
+    const usr = await claude.use("user"); if (usr) { try { uid = await usr.id(); } catch (e) {} }
+    try { assets = await claude.use("assets"); } catch (e) { assets = null; }
+    db.collection("profiles").onSnapshot(snap => {
+      if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+      const remote = {}; snap.docs.forEach(d => { remote[d.id] = JSON.parse(JSON.stringify(d.data())); });
+      // push local-only profiles created before the db answered
+      for (const p of Object.values(profiles)) if (!remote[p.id]) db.collection("profiles").doc(p.id).set(JSON.parse(JSON.stringify(p))).catch(() => {});
+      for (const [id, r] of Object.entries(remote)) if (!profiles[id] || (profiles[id].updated || 0) <= (r.updated || 0)) profiles[id] = r;
+      for (const id of Object.keys(profiles)) if (!remote[id] && ready) delete profiles[id];
+      ready = true; lsPut("profiles", profiles);
+      if (!profiles[pid]) { pid = Object.keys(profiles)[0] || null; sessions = (pid && lsAll()["s:" + pid]) || {}; }
+      if (!unsubS) subSessions();
+      setSync("Sincronizado", true);
+      if (!$("sheet").classList.contains("on") && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.k)) render();
+    }, () => setSync("Sem conexão: salvo neste aparelho"));
+    db.collection("exercises").onSnapshot(snap => {
+      snap.docs.forEach(d => { custom[d.id] = JSON.parse(JSON.stringify(d.data())); }); lsPut("custom", custom);
+      if (!$("sheet").classList.contains("on") && view !== "hoje") render();
+    }, () => {});
+  } catch (e) { mode = "local"; setSync("Salvo neste aparelho", true); }
+})();
+}
+</script>
+</body>
+</html>
