@@ -1062,6 +1062,9 @@ document.addEventListener("click", async ev => {
   if (a.popset) { const s0 = cur(); s0.sets[a.popset].pop(); touch(sid(TODAY, curT)); return renderHoje(); }
   if (a.guser) return gatePass(a.guser);
   if (a.gback) return gateUsers();
+  if (a.gsignup) return gateSignup();
+  if (a.gsudo) return ghSignup();
+  if (a.sustart) { suStart = a.sustart; document.querySelectorAll("[data-sustart]").forEach(x => x.classList.toggle("on", x === b)); return; }
   if (a.glogin) return ghLogin(a.glogin);
   if (a.gsetup) return ghSetup();
   if (a.gretry) return ghBoot();
@@ -1135,6 +1138,7 @@ document.addEventListener("click", async ev => {
     });
     case "import": return importOld();
     case "people": return openPeople();
+    case "saveinv": return saveInvite();
     case "addperson": return addPerson();
     case "ghlogout": return ghLogout();
     case "legacy": closeSheet(); return importLegacy(false);
@@ -1222,7 +1226,7 @@ function gateUsers(msg) {
   const us = Object.entries(G.cofre.users || {}).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
   gate(gateHead("Quem vai treinar?") + (msg ? `<p class="gerr">${esc(msg)}</p>` : "") +
     `<div class="gusers">${us.map(([id, u]) => `<button data-guser="${esc(id)}"><span class="av" style="background:${esc(u.color || "#e08a8f")}">${esc((u.name || "?").charAt(0).toUpperCase())}</span><b>${esc(u.name)}</b></button>`).join("")}</div>
-    <p class="note" style="margin-top:16px">Não está na lista? Peça para a administradora criar seu perfil.</p>`);
+    <button class="cta ghost" data-gsignup="1" style="margin-top:16px">+ Criar meu perfil</button>`);
 }
 function gatePass(id, msg) {
   const u = G.cofre.users[id];
@@ -1240,6 +1244,45 @@ function gateSetup(msg) {
     <label class="lab" for="stk">Chave do GitHub (começa com github_pat_)</label><input class="inp" id="stk" autocomplete="off" placeholder="github_pat_...">
     <p class="note" style="text-align:left">A chave fica trancada com a sua senha e só o app usa. Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>, com acesso só ao repositório Agenda-e-Anotacoes e permissão Contents: Read and write.</p>
     <button class="cta" data-gsetup="1">Criar e entrar</button>`);
+}
+
+let suStart = "5";
+function gateSignup(msg) {
+  gate(gateHead("Crie seu perfil") + (msg ? `<p class="gerr">${esc(msg)}</p>` : "") +
+    `<label class="lab" for="su_n">Seu nome</label><input class="inp" id="su_n" autocomplete="given-name">
+    <label class="lab" for="su_p">Crie sua senha</label><input class="inp" id="su_p" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
+    <label class="lab" for="su_p2">Repita a senha</label><input class="inp" id="su_p2" type="password" autocomplete="new-password">
+    <label class="lab" for="su_c">Código de convite</label><input class="inp" id="su_c" autocomplete="off" placeholder="Peça para a Dani">
+    <label class="lab">Começar com</label><div class="opt"><button data-sustart="5" class="${suStart === "5" ? "on" : ""}">5 dias (A a E)</button><button data-sustart="4" class="${suStart === "4" ? "on" : ""}">4 dias (A a D)</button><button data-sustart="0" class="${suStart === "0" ? "on" : ""}">Sem fichas</button></div>
+    <button class="cta" data-gsudo="1" style="margin-top:14px">Criar e entrar</button><button class="cta ghost" data-gback="1">Voltar</button>`);
+}
+async function ghSignup() {
+  const name = $("su_n").value.trim(), pw = $("su_p").value, pw2 = $("su_p2").value, code = $("su_c").value.trim();
+  if (!name) return gateSignup("Escreva seu nome.");
+  if (pw.length < 4) return gateSignup("A senha precisa ter pelo menos 4 caracteres.");
+  if (pw !== pw2) return gateSignup("As senhas não são iguais.");
+  if (Object.values(G.cofre.users).some(u => norm(u.name) === norm(name))) return gateSignup("Já existe um perfil com esse nome. Escolha outro ou toque em Voltar.");
+  if (!G.cofre.invite) return gateSignup("A administradora ainda não criou o código de convite.");
+  gateLoading("Criando seu perfil…");
+  let raw;
+  try { raw = (await dec(await kdf(code, G.cofre.invite.salt), G.cofre.invite.wk)).k; G.K = await importK(raw); }
+  catch (e) { return gateSignup("Código de convite errado."); }
+  try {
+    G.token = (await dec(G.K, G.cofre.token)).t;
+    const id = "u" + uidGen(), salt = rnd(16), color = COLORS[(Object.keys(G.cofre.users).length + 1) % COLORS.length];
+    G.cofre.users[id] = { name, color, admin: false, salt, wk: await enc(await kdf(pw, salt), { k: raw }), created: Date.now(), changed: Date.now() };
+    if (!(await saveCofre())) throw new Error("Não consegui salvar o perfil.");
+    const data = { profile: { id, name, color, treinos: suStart === "5" ? template5() : suStart === "4" ? template() : [], created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
+    await ghPut(fileOf(id), await enc(G.K, data), null, "Novo perfil: " + name);
+    try { localStorage.setItem("meutreino.sess", JSON.stringify({ id, k: raw })); } catch (e) {}
+    await afterUnlock(id); toast("Bem-vindo(a), " + name + "!");
+  } catch (e) { G.K = null; G.token = null; gateSignup(e.message || "Não consegui criar o perfil."); }
+}
+async function saveInvite() {
+  const code = $("inv_c").value.trim(); if (code.length < 4) return toast("Código com pelo menos 4 caracteres");
+  const raw = b64(await crypto.subtle.exportKey("raw", G.K)); const salt = rnd(16);
+  G.cofre.invite = { salt, wk: await enc(await kdf(code, salt), { k: raw }) }; G.cofre.inviteAt = Date.now();
+  if (await saveCofre()) { toast("Código de convite salvo"); openPeople(); }
 }
 
 /* ----- inicialização ----- */
@@ -1380,7 +1423,8 @@ async function saveCofre() {
     catch (e) { if (!e.conflict) { toast(e.message || "Não consegui salvar"); return false; }
       const c = await ghGet("cofre.json", true); const mine = G.cofre; G.cofre = c.obj; G.cofreSha = c.sha;
       for (const [id, u] of Object.entries(mine.users)) if (!G.cofre.users[id] || (u.changed || 0) > (G.cofre.users[id].changed || 0)) G.cofre.users[id] = u;
-      for (const id of (mine.removed || [])) delete G.cofre.users[id]; }
+      for (const id of (mine.removed || [])) delete G.cofre.users[id];
+      if (mine.invite && (mine.inviteAt || 0) > (G.cofre.inviteAt || 0)) { G.cofre.invite = mine.invite; G.cofre.inviteAt = mine.inviteAt; } }
   }
   toast("Não consegui salvar agora"); return false;
 }
@@ -1392,6 +1436,9 @@ function openPeople() {
   const us = Object.entries(G.cofre.users).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
   sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Pessoas</h3>
     <div class="plist">${us.map(([id, u]) => `<div class="prow"><span class="av" style="background:${esc(u.color)}">${esc(u.name.charAt(0).toUpperCase())}</span><b>${esc(u.name)}${u.admin ? ' <small class="mut">admin</small>' : ""}</b>${id !== G.me ? `<button data-preset="${esc(id)}">Nova senha</button><button class="dan" data-prem="${esc(id)}">Remover</button>` : ""}</div>`).join("")}</div>
+    <h3 style="font-size:18px;margin-top:18px">Código de convite</h3>
+    <p class="mut" style="font-size:14px;margin:4px 0 0">${G.cofre.invite ? "Ativo. Quem tiver o código cria o próprio perfil na tela de entrada." : "Crie um código para as pessoas criarem o próprio perfil na tela de entrada."}</p>
+    <div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="inv_c" autocomplete="off" placeholder="${G.cofre.invite ? "Novo código" : "Ex.: treino2026"}" style="flex:1"><button class="btn pri" data-act="saveinv">Salvar</button></div>
     <h3 style="font-size:18px;margin-top:18px">Adicionar pessoa</h3>
     <label class="lab" for="np_n">Nome</label><input class="inp" id="np_n" placeholder="Ex.: Mozi">
     <label class="lab" for="np_p">Senha inicial</label><input class="inp" id="np_p" placeholder="Ex.: 102030" autocomplete="off">
