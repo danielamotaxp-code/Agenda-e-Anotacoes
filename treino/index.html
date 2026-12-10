@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="claude:search" content="Tem tema claro e escuro à escolha, busca de exercícios novos pelo nome e criação da apostila em PDF de cada perfil. App de treino de academia com perfis para cada pessoa da casa. Cada perfil cadastra suas fichas de treino, escolhe exercícios ilustrados de uma biblioteca ou cria os próprios com foto, marca séries, cargas e repetições no dia, usa cronômetro de descanso e acompanha a evolução. Gera a apostila do perfil com as fichas e o passo a passo. Visual escuro e premium, como um workout tracker ou diário de treino.">
+<meta name="claude:search" content="Registra pesagens de peso corporal com gráfico. Tem tema claro e escuro à escolha, busca de exercícios novos pelo nome e criação da apostila em PDF de cada perfil. App de treino de academia com perfis para cada pessoa da casa. Cada perfil cadastra suas fichas de treino, escolhe exercícios ilustrados de uma biblioteca ou cria os próprios com foto, marca séries, cargas e repetições no dia, usa cronômetro de descanso e acompanha a evolução. Gera a apostila do perfil com as fichas e o passo a passo. Visual escuro e premium, como um workout tracker ou diário de treino.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -235,6 +235,18 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
 .timer button{border:0;color:#fff;background:#ffffff1f;border-radius:20px;padding:9px 12px;font-weight:700;font-size:14px}
 .prog2{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:16px}.prog2 i{display:block;height:100%;width:40%;background:var(--grad);border-radius:6px;animation:pg 1.2s ease-in-out infinite}@keyframes pg{0%{margin-left:-40%}100%{margin-left:100%}}
 .cta:disabled{opacity:.7}
+.wcard{background:var(--hero);border:1px solid var(--heroline);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.wh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.wbig{font-family:"Plus Jakarta Sans";font-size:44px;font-weight:800;line-height:1.05;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.wbig small{font-size:18px;color:var(--mut);font-weight:700}
+.wdelta{text-align:right;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;flex:none}
+.wdelta b{display:block;font-size:18px;font-family:"Plus Jakarta Sans";white-space:nowrap}
+.wdelta span{font-size:12px;color:var(--mut)}
+.wfig{margin-top:12px;height:120px}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;min-height:56px}
+.wrow small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.wv{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wv small.dn{color:var(--ok)}.wv small.up{color:var(--rose)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));white-space:nowrap;transform:translateX(-50%);background:var(--grad);color:#1a1014;border-radius:14px;padding:11px 18px;font-weight:800;z-index:60;display:none;box-shadow:var(--shadow)}
 .toast.on{display:block}
 </style>
@@ -282,6 +294,8 @@ const imgTag = (e, cls) => { const u = imgUrl(e); return u ? `<img class="${cls 
 /* ---------- state ---------- */
 let profiles = {};   // pid -> profile
 let sessions = {};   // sid -> session (current profile)
+let weights = {};    // date -> {date, kg, note, updated}
+let unsubW = null;
 let pid = null, curT = null, view = "hoje";
 let db = null, uid = null, assets = null, mode = "local";
 let unsubS = null, pending = new Set(), saveT = null, ready = false;
@@ -390,7 +404,7 @@ function renderHoje() {
       ${bi ? '<div class="bs">Adu = adutora, Abd = abdutora. Faça uma de cada em sequência e descanse depois da Abd.</div>' : ""}
       ${prev.some(k => k !== "") ? `<div class="last">Última vez: ${prev.map(esc).join(" · ")} kg</div>` : ""}</div></div>`;
   }).join("");
-  v.innerHTML = html + cardioHTML(s, "Cardio", "depois da musculação") + `<button class="cta" data-act="finish">${s.finished ? "Treino concluído ✓" : "Concluir treino"}</button><p class="note">Tudo é salvo automaticamente.</p>`;
+  v.innerHTML = html + cardioHTML(s, "Cardio", "depois da musculação") + `<button class="cta" data-act="finish">${s.finished ? "Treino concluído ✓" : "Concluir treino"}</button><button class="cta ghost" data-act="addw">${weights[TODAY] ? "Pesagem de hoje: " + fmtKg(weights[TODAY].kg) + " kg" : "Registrar meu peso de hoje"}</button><p class="note">Tudo é salvo automaticamente.</p>`;
 }
 function cardioHTML(s, a, b) {
   return `<div class="cardio"><div class="tt"><h3>${a}</h3><div class="sr">${b}</div></div><input inputmode="numeric" data-k="cardio.min" value="${esc(s.cardio.min)}" aria-label="Minutos"><span class="mut">min</span><button class="ck ${s.cardio.ok ? "on" : ""}" data-ck="cardio" aria-label="Cardio feito">${CK}</button></div>`;
@@ -598,12 +612,84 @@ function renderHist() {
   if (!evoSel || !exIds.includes(evoSel)) evoSel = exIds[0];
   const pts = all.filter(s => (s.exs || []).includes(evoSel)).map(s => { const a = s.sets[(s.exs || []).indexOf(evoSel)] || []; const n = a.map(x => parseFloat(String(x.kg).replace(",", "."))).filter(x => !isNaN(x)); return { d: s.date, kg: n.length ? Math.max(...n) : null }; }).filter(p => p.kg !== null).reverse().slice(-12);
   const mx = Math.max(1, ...pts.map(p => p.kg));
-  v.innerHTML = `<div class="stats"><div class="stat"><b class="gt">${days.filter(d => by[dkey(d)]).length}</b><span>dias nesta semana</span></div><div class="stat"><b class="gt">${all.filter(s => s.date.slice(0, 7) === TODAY.slice(0, 7)).length}</b><span>treinos no mês</span></div><div class="stat"><b class="gt">${all.length}</b><span>no total</span></div></div>
+  v.innerHTML = weightCard() + `<h2 class="sec">Treinos</h2><div class="stats"><div class="stat"><b class="gt">${days.filter(d => by[dkey(d)]).length}</b><span>dias nesta semana</span></div><div class="stat"><b class="gt">${all.filter(s => s.date.slice(0, 7) === TODAY.slice(0, 7)).length}</b><span>treinos no mês</span></div><div class="stat"><b class="gt">${all.length}</b><span>no total</span></div></div>
     <div class="wk">${days.map((d, i) => { const k = dkey(d), x = by[k]; return `<div>${dn[i]}<i class="${x ? "on" : ""}">${x ? esc(x.join("")) : d.getDate()}</i></div>`; }).join("")}</div>
     <h2 class="sec">Evolução de carga</h2><div class="evo">${exIds.length ? `<select id="evo" aria-label="Exercício">${exIds.map(id => `<option value="${esc(id)}" ${id === evoSel ? "selected" : ""}>${esc(ex(id).n)}</option>`).join("")}</select>` : ""}
     ${pts.length ? pts.map(p => `<div class="bar"><span>${fmtD(p.d, { day: "numeric", month: "short" })}</span><i style="width:${Math.max(4, p.kg / mx * 100)}%"></i><b>${p.kg} kg</b></div>`).join("") : '<div class="empty" style="margin-top:8px">Ainda sem cargas anotadas neste exercício.</div>'}</div>
     <h2 class="sec">Histórico</h2>
     ${all.length ? all.map(s => { const n = (s.exs || []).filter((e, i) => exDone(s, i)).length; return `<div class="hist"><div class="lt">${esc(s.tl || "+")}</div><div class="tt"><b>${fmtD(s.date)}</b><div>${s.exs && s.exs.length ? `${esc(s.tt)} · ${n}/${s.exs.length} exercícios` : "Cardio longo"}${s.cardio && s.cardio.ok ? ` · cardio ${esc(s.cardio.min)} min` : ""}</div></div>${s.date === TODAY ? `<button data-open="${esc(s.tid)}">Abrir</button>` : ""}</div>`; }).join("") : '<div class="empty">Seu primeiro treino aparece aqui quando você marcar uma série.</div>'}`;
+}
+
+/* ---------- peso ---------- */
+const wList = () => Object.values(weights).filter(w => w && w.kg).sort((a, b) => a.date < b.date ? -1 : 1);
+const fmtKg = n => (Math.round(n * 10) / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function weightCard() {
+  const L = wList();
+  if (!L.length) return `<div class="wcard"><div class="wh"><div><div class="mut" style="font-size:13px;font-weight:600">Meu peso</div><h3 style="font-size:20px;margin-top:4px">Nenhuma pesagem ainda</h3></div></div><p class="mut" style="margin:8px 0 12px;font-size:14px">Registre seu peso para acompanhar a evolução junto com os treinos.</p><button class="cta" data-act="addw" style="margin:0">Registrar pesagem</button></div>`;
+  const last = L[L.length - 1], first = L[0], prev = L[L.length - 2];
+  const dAll = last.kg - first.kg, dPrev = prev ? last.kg - prev.kg : 0;
+  const sg = n => (n > 0 ? "+" : n < 0 ? "−" : "") + fmtKg(Math.abs(n)) + " kg";
+  return `<div class="wcard"><div class="wh"><div><div class="mut" style="font-size:13px;font-weight:600">Meu peso</div>
+    <div class="wbig">${fmtKg(last.kg)}<small> kg</small></div><div class="mut" style="font-size:13px">${fmtD(last.date, { day: "numeric", month: "long" })}${prev ? ` · ${sg(dPrev)} desde a anterior` : ""}</div></div>
+    ${L.length > 1 ? `<div class="wdelta"><b>${sg(dAll)}</b><span>desde ${fmtD(first.date, { day: "numeric", month: "short" })}</span></div>` : ""}</div>
+    ${L.length > 1 ? `<div class="wfig" id="wfig"></div>` : ""}
+    <div class="row2" style="margin-top:12px"><button class="btn" data-act="wlist">Histórico (${L.length})</button><button class="btn pri" data-act="addw">+ Nova pesagem</button></div></div>`;
+}
+function drawWeight() {
+  const box = $("wfig"); if (!box) return;
+  const L = wList().slice(-20); const W = box.clientWidth || 320, H = 120, P = 12;
+  const mn = Math.min(...L.map(w => w.kg)), mx = Math.max(...L.map(w => w.kg)), rg = Math.max(.5, mx - mn);
+  const t0 = parseD(L[0].date).getTime(), t1 = parseD(L[L.length - 1].date).getTime(), tr = Math.max(1, t1 - t0);
+  const X = w => P + (parseD(w.date).getTime() - t0) / tr * (W - 2 * P), Y = w => P + (1 - (w.kg - mn) / rg) * (H - 2 * P - 14);
+  const pts = L.map(w => `${X(w).toFixed(1)},${Y(w).toFixed(1)}`).join(" ");
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#f1cdb8"/><stop offset="1" stop-color="#c2506a"/></linearGradient><linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e08a8f" stop-opacity=".25"/><stop offset="1" stop-color="#e08a8f" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="${X(L[0]).toFixed(1)},${H - 14} ${pts} ${X(L[L.length - 1]).toFixed(1)},${H - 14}" fill="url(#wf)"/>
+    <polyline points="${pts}" fill="none" stroke="url(#wg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${L.map((w, i) => `<circle cx="${X(w).toFixed(1)}" cy="${Y(w).toFixed(1)}" r="${i === L.length - 1 ? 5 : 3}" fill="${i === L.length - 1 ? "#c2506a" : "var(--card)"}" stroke="#c2506a" stroke-width="2"/>`).join("")}
+    <text x="${P}" y="${H - 2}" font-size="11" fill="var(--mut)">${esc(fmtD(L[0].date, { day: "numeric", month: "short" }))}</text>
+    <text x="${W - P}" y="${H - 2}" font-size="11" fill="var(--mut)" text-anchor="end">${esc(fmtD(L[L.length - 1].date, { day: "numeric", month: "short" }))}</text></svg>`;
+}
+function openWeightForm(date) {
+  const w = (date && weights[date]) || { date: TODAY, kg: "", note: "" };
+  const last = wList().slice(-1)[0];
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${date ? "Editar pesagem" : "Registrar pesagem"}</h3>
+    <label class="lab" for="wkg">Peso</label><div class="fld"><input id="wkg" inputmode="decimal" value="${esc(w.kg ? String(w.kg).replace(".", ",") : "")}" placeholder="${last ? esc(fmtKg(last.kg)) : "Ex.: 62,5"}" style="height:60px;font-size:24px"><em>kg</em></div>
+    <label class="lab" for="wdt">Data</label><input class="inp" id="wdt" type="date" value="${esc(w.date)}" max="${TODAY}">
+    <label class="lab" for="wnt">Observação (opcional)</label><input class="inp" id="wnt" value="${esc(w.note || "")}" placeholder="Ex.: em jejum, depois do treino">
+    <div class="row2">${date ? `<button class="btn dan" data-delw="${esc(date)}">Excluir</button>` : ""}<button class="btn pri" data-act="savew" data-orig="${esc(date || "")}">Salvar</button></div>`);
+  setTimeout(() => { const i = $("wkg"); if (i && !date) i.focus(); }, 50);
+}
+function openWeightList() {
+  const L = wList().reverse();
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Pesagens</h3>
+    ${L.map((w, i) => { const nx = L[i + 1]; const d = nx ? w.kg - nx.kg : null; return `<button class="wrow" data-editw="${esc(w.date)}"><span><b>${fmtD(w.date, { day: "numeric", month: "long", year: "numeric" })}</b>${w.note ? `<small>${esc(w.note)}</small>` : ""}</span><span class="wv">${fmtKg(w.kg)} kg${d !== null && d !== 0 ? `<small class="${d < 0 ? "dn" : "up"}">${d > 0 ? "+" : "−"}${fmtKg(Math.abs(d))}</small>` : ""}</span></button>`; }).join("")}
+    <button class="cta" data-act="addw" style="margin-top:12px">Registrar pesagem</button>`);
+}
+async function saveWeight(orig) {
+  const kg = parseFloat(String($("wkg").value).replace(",", ".")); const date = $("wdt").value || TODAY; const note = $("wnt").value.trim();
+  if (!(kg > 20 && kg < 400)) return toast("Confira o peso");
+  if (orig && orig !== date) await delWeight(orig, true);
+  weights[date] = { date, kg, note, updated: Date.now() }; lsPut("w:" + pid, weights);
+  if (mode === "db") { try { await db.collection("profiles/" + pid + "/weights").doc(date).set({ date, kg, note, updated: Date.now() }); } catch (e) { toast("Salvo neste aparelho"); } }
+  closeSheet(); toast("Pesagem salva"); render();
+}
+async function delWeight(date, quiet) {
+  delete weights[date]; lsPut("w:" + pid, weights);
+  if (mode === "db") { try { await db.collection("profiles/" + pid + "/weights").doc(date).delete(); } catch (e) {} }
+  if (!quiet) { closeSheet(); render(); }
+}
+function subWeights() {
+  if (unsubW) { try { unsubW(); } catch (e) {} unsubW = null; }
+  if (mode !== "db" || !pid) return;
+  const my = pid;
+  unsubW = db.collection("profiles/" + my + "/weights").onSnapshot(snap => {
+    if (my !== pid) return;
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+    const remote = {}; snap.docs.forEach(d => { remote[d.id] = JSON.parse(JSON.stringify(d.data())); });
+    for (const [k, w] of Object.entries(weights)) if (!remote[k]) db.collection("profiles/" + my + "/weights").doc(k).set(w).catch(() => {});
+    Object.assign(weights, remote); lsPut("w:" + my, weights);
+    if (view === "hist" && !$("sheet").classList.contains("on")) render();
+  }, () => {});
 }
 
 /* ---------- apostila ---------- */
@@ -643,7 +729,7 @@ function confirmBox(msg, yes, fn) {
 }
 function choose(id) {
   pid = id; try { localStorage.setItem("meutreino.pid", id); } catch (e) {}
-  sessions = lsAll()["s:" + id] || {}; curT = null; subSessions(); render();
+  sessions = lsAll()["s:" + id] || {}; weights = lsAll()["w:" + id] || {}; curT = null; subSessions(); subWeights(); render();
 }
 
 /* ---------- sheet / nav ---------- */
@@ -658,6 +744,7 @@ function show(vw) {
 function render() {
   renderTop();
   ({ hoje: renderHoje, fichas: renderFichas, ex: renderEx, hist: renderHist, ap: renderAp })[view]();
+  if (view === "hist") drawWeight();
 }
 
 /* ---------- timer ---------- */
@@ -680,7 +767,7 @@ document.addEventListener("input", ev => {
   touch(sid(TODAY, curT));
 });
 document.addEventListener("change", async ev => {
-  if (ev.target.id === "evo") { evoSel = ev.target.value; return renderHist(); }
+  if (ev.target.id === "evo") { evoSel = ev.target.value; renderHist(); return drawWeight(); }
   if (ev.target.id === "ef" && ev.target.files[0]) {
     const f = ev.target.files[0]; $("upbox").querySelector("img,.noimg").outerHTML = '<div class="noimg">…</div>';
     if (!assets) { const d = await shrink(f); if (d) { exDraft.imgData = d; $("upbox").querySelector(".noimg").outerHTML = `<img src="${d}" alt="">`; } else toast("Não consegui ler a foto"); return; }
@@ -707,6 +794,8 @@ document.addEventListener("click", async ev => {
   if (a.mv) { readEditor(); const [i, dir] = a.mv.split(".").map(Number); const j = i + dir; if (j < 0 || j >= draft.ex.length) return; [draft.ex[i], draft.ex[j]] = [draft.ex[j], draft.ex[i]]; return drawEditor(); }
   if (a.rm) { readEditor(); draft.ex.splice(+a.rm, 1); return drawEditor(); }
   if (a.ai) { const term = (a.ai === "picker" ? pq : q).trim(); if (a.ai === "picker") readEditor(); return findExercise(term, a.ai); }
+  if (a.editw) return openWeightForm(a.editw);
+  if (a.delw) return confirmBox("Excluir esta pesagem?", "Excluir", () => delWeight(a.delw));
   if (a.pick) { picked.has(a.pick) ? picked.delete(a.pick) : picked.add(a.pick); return drawPicker(); }
   if (a.ck) {
     const s = curT === "W" ? sessions[sid(TODAY, "W")] : cur();
@@ -718,6 +807,9 @@ document.addEventListener("click", async ev => {
   switch (a.act) {
     case "close": return closeSheet();
     case "repick": return drawPicker();
+    case "addw": return openWeightForm(null);
+    case "wlist": return openWeightList();
+    case "savew": return saveWeight(b.dataset.orig);
     case "mkpdf": return makePDF();
     case "back": return drawEditor();
     case "exback": return exBack === "picker" ? drawPicker() : closeSheet();
@@ -798,6 +890,7 @@ const st = lsAll(); profiles = st.profiles || {}; custom = st.custom || {};
 try { pid = localStorage.getItem("meutreino.pid"); } catch (e) {}
 if (!profiles[pid]) pid = Object.keys(profiles)[0] || null;
 sessions = (pid && st["s:" + pid]) || {};
+weights = (pid && st["w:" + pid]) || {};
 setSync("Salvo neste aparelho", true);
 render();
 
@@ -827,8 +920,9 @@ function subSessions() {
       for (const [id, r] of Object.entries(remote)) if (!profiles[id] || (profiles[id].updated || 0) <= (r.updated || 0)) profiles[id] = r;
       for (const id of Object.keys(profiles)) if (!remote[id] && ready) delete profiles[id];
       ready = true; lsPut("profiles", profiles);
-      if (!profiles[pid]) { pid = Object.keys(profiles)[0] || null; sessions = (pid && lsAll()["s:" + pid]) || {}; }
+      if (!profiles[pid]) { pid = Object.keys(profiles)[0] || null; sessions = (pid && lsAll()["s:" + pid]) || {}; weights = (pid && lsAll()["w:" + pid]) || {}; }
       if (!unsubS) subSessions();
+      if (!unsubW) subWeights();
       setSync("Sincronizado", true);
       if (!$("sheet").classList.contains("on") && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.k)) render();
     }, () => setSync("Sem conexão: salvo neste aparelho"));
