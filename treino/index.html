@@ -273,6 +273,12 @@ h2.sec{font-size:20px;font-weight:800;margin:20px 0 10px}
 .slot{display:flex;flex-direction:column;gap:4px;align-items:center;cursor:pointer}
 .slot span{font-size:13px;font-weight:600}
 .simg{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1.5px dashed var(--line);font-size:26px}
+.xrow{display:flex;gap:8px;margin-top:8px}
+.xrow button{border:1px dashed var(--line);background:none;border-radius:10px;min-height:38px;padding:0 12px;font-size:13px;font-weight:700;color:var(--gold)}
+.nt{width:100%;margin-top:8px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:0 12px;font-size:14px}
+.lock{max-width:340px;margin:30px auto;text-align:center}
+.lock .av{width:64px;height:64px;font-size:26px;margin:0 auto 12px}
+.pin{letter-spacing:12px;text-align:center;font-size:28px!important;font-weight:800}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));white-space:nowrap;transform:translateX(-50%);background:var(--grad);color:#1a1014;border-radius:14px;padding:11px 18px;font-weight:800;z-index:60;display:none;box-shadow:var(--shadow)}
 .toast.on{display:block}
 </style>
@@ -447,6 +453,8 @@ function renderHoje() {
         <label class="fld"><input inputmode="numeric" data-k="${i}.${j}.reps" value="${esc(r.reps)}" aria-label="Repetições"><em>reps</em></label>
         <button class="ck ${r.ok ? "on" : ""}" data-ck="${i}.${j}" aria-label="Série feita">${CK}</button></div>`).join("")}
       ${bi ? '<div class="bs">Adu = adutora, Abd = abdutora. Faça uma de cada em sequência e descanse depois da Abd.</div>' : ""}
+      <div class="xrow"><button data-addset="${i}">+ Série</button>${(s.sets[i] || []).length > (bi ? x.s * 2 : x.s) ? `<button data-popset="${i}">− Série</button>` : ""}</div>
+      <input class="nt" data-note="${i}" value="${esc((s.notes || {})[i] || "")}" placeholder="Anotação (ex.: drop-set na última)" aria-label="Anotação">
       ${prev.some(k => k !== "") ? `<div class="last">Última vez: ${prev.map(esc).join(" · ")} kg</div>` : ""}</div></div>`;
   }).join("");
   v.innerHTML = html + cardioHTML(s, "Cardio", "depois da musculação") + `<button class="cta" data-act="finish">${s.finished ? "Treino concluído ✓" : "Concluir treino"}</button><button class="cta ghost" data-act="addw">${weights[TODAY] ? "Pesagem de hoje: " + fmtKg(weights[TODAY].kg) + " kg" : "Registrar meu peso de hoje"}</button><p class="note">Tudo é salvo automaticamente.</p>`;
@@ -911,9 +919,10 @@ function renderAp() {
 function openProfiles() {
   const list = Object.values(profiles).sort((a, b) => (a.created || 0) - (b.created || 0));
   sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Perfis</h3>
-    <div class="plist">${list.map(p => `<button class="pr ${p.id === pid ? "on" : ""}" data-prof="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><b>${esc(p.name)}</b><span class="mut" style="font-size:13px">${(p.treinos || []).length} fichas</span></button>`).join("") || '<p class="mut">Nenhum perfil ainda.</p>'}</div>
+    <div class="plist">${list.map(p => `<button class="pr ${p.id === pid ? "on" : ""}" data-prof="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><b>${esc(p.name)}</b><span class="mut" style="font-size:13px">${p.pin ? "com senha · " : ""}${(p.treinos || []).length} fichas</span></button>`).join("") || '<p class="mut">Nenhum perfil ainda.</p>'}</div>
     <button class="cta" data-act="newprof">+ Novo perfil</button>
-    ${P() ? `<div class="row2"><button class="btn" data-act="editprof">Editar ${esc(P().name)}</button><button class="btn" data-act="import">Trazer treinos já marcados</button></div><button class="btn" style="width:100%;margin-top:10px" data-act="use5">Trocar minhas fichas pela divisão em 5 dias</button>` : ""}
+    ${P() && unlocked(pid) && P().pin ? `<button class="btn" style="width:100%;margin-bottom:10px" data-act="logout">Sair do perfil ${esc(P().name)} neste aparelho</button>` : ""}
+    ${P() && unlocked(pid) ? `<div class="row2"><button class="btn" data-act="editprof">Editar ${esc(P().name)}</button><button class="btn" data-act="import">Trazer treinos já marcados</button></div><button class="btn" style="width:100%;margin-top:10px" data-act="use5">Trocar minhas fichas pela divisão em 5 dias</button>` : ""}
     <label class="lab">Aparência</label><div class="opt">${[["light","Claro"],["dark","Escuro"],["auto","Automático"]].map(([k,l]) => `<button data-mode="${k}" class="${theme === k ? "on" : ""}">${l}</button>`).join("")}</div>
     <p class="note" style="margin-top:14px">${STANDALONE ? "Os treinos ficam salvos neste celular." : "Quem tem acesso ao app vê todos os perfis. Cada pessoa escolhe o seu."}</p>`);
 }
@@ -923,6 +932,8 @@ function openProfileForm(edit) {
   const d = pDraft;
   sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${d.isNew ? "Novo perfil" : "Editar perfil"}</h3>
     <label class="lab" for="pnm">Nome</label><input class="inp" id="pnm" value="${esc(d.name)}" placeholder="Ex.: Dani">
+    <label class="lab" for="ppin">${d.pin ? "Trocar senha (deixe vazio para manter)" : "Senha (opcional, só números)"}</label><input class="inp" id="ppin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Ex.: 4 números">
+    ${d.pin ? `<button class="btn" style="width:100%;margin-top:8px" data-act="nopin">Remover senha</button>` : ""}
     <label class="lab">Cor</label><div class="colors">${COLORS.map(c => `<button data-col="${c}" class="${c === d.color ? "on" : ""}" style="background:${c}" aria-label="Cor"></button>`).join("")}</div>
     ${d.isNew ? `<label class="lab">Começar com</label><div class="opt"><button data-start="modelo5" class="${d.start === "modelo5" ? "on" : ""}">5 dias (A a E)</button><button data-start="modelo" class="${d.start === "modelo" ? "on" : ""}">4 dias (A a D)</button><button data-start="vazio" class="${d.start === "vazio" ? "on" : ""}">Sem fichas</button></div>` : ""}
     <div class="row2">${d.isNew ? "" : '<button class="btn dan" data-act="delprof">Excluir perfil</button>'}<button class="btn pri" data-act="saveprof">Salvar</button></div>`);
@@ -936,6 +947,27 @@ function choose(id) {
   sessions = lsAll()["s:" + id] || {}; weights = lsAll()["w:" + id] || {}; bio = lsAll()["b:" + id] || {}; photos = lsAll()["f:" + id] || {}; curT = null; subSessions(); subWeights(); subBio(); subPhotos(); render();
 }
 
+/* ---------- senha do perfil ---------- */
+async function hashPin(id, pin) {
+  const b = new TextEncoder().encode("meutreino:" + id + ":" + pin);
+  try { const h = await crypto.subtle.digest("SHA-256", b); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  catch (e) { let h = 0; for (const c of b) h = (h * 31 + c) | 0; return "x" + h; }
+}
+const okKey = id => "meutreino.ok." + id;
+function unlocked(id) { const p = profiles[id]; if (!p || !p.pin) return true; try { return localStorage.getItem(okKey(id)) === p.pin; } catch (e) { return false; } }
+function lockScreen() {
+  const p = P();
+  return `<div class="lock"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><h2 style="font-size:24px">${esc(p.name)}</h2><p class="mut">Perfil protegido por senha.</p>
+    <input class="inp pin" id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Senha">
+    <button class="cta" data-act="unlock" style="margin-top:12px">Entrar</button><button class="cta ghost" id="meBtn2" data-act="profs">Outro perfil</button></div>`;
+}
+async function tryUnlock() {
+  const p = P(); const h = await hashPin(p.id, $("pinIn").value.trim());
+  if (h !== p.pin) { toast("Senha errada"); $("pinIn").value = ""; return; }
+  try { localStorage.setItem(okKey(p.id), p.pin); } catch (e) {}
+  toast("Bem-vinda, " + p.name); render();
+}
+
 /* ---------- sheet / nav ---------- */
 function sheet(h) { $("pn").innerHTML = h; $("sheet").classList.add("on"); $("pn").scrollTop = 0; }
 function closeSheet() { $("sheet").classList.remove("on"); }
@@ -947,6 +979,7 @@ function show(vw) {
 }
 function render() {
   renderTop();
+  if (P() && !unlocked(pid)) { document.querySelectorAll(".view").forEach(x => x.innerHTML = ""); $("v-" + view).innerHTML = lockScreen(); return; }
   ({ hoje: renderHoje, fichas: renderFichas, ex: renderEx, corpo: renderCorpo, hist: renderHist, ap: renderAp })[view]();
   if (view === "corpo") { drawWeight(); fillPhotos(); }
 }
@@ -964,6 +997,7 @@ document.addEventListener("input", ev => {
   const el = ev.target;
   if (el.id === "q") { q = el.value; return renderEx(); }
   if (el.id === "pq") { pq = el.value; const pos = el.selectionStart; drawPicker(); const n = $("pq"); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if (el.dataset.note !== undefined) { const s0 = cur(); s0.notes = s0.notes || {}; s0.notes[el.dataset.note] = el.value; touch(sid(TODAY, curT)); return; }
   if (el.dataset.dx) { const [i, f] = el.dataset.dx.split("."); draft.ex[i][f] = f === "x" ? el.value : (parseInt(el.value) || 0); return; }
   const k = el.dataset.k; if (!k) return;
   const s = curT === "W" ? sessions[sid(TODAY, "W")] : cur();
@@ -1001,6 +1035,8 @@ document.addEventListener("click", async ev => {
   if (a.mv) { readEditor(); const [i, dir] = a.mv.split(".").map(Number); const j = i + dir; if (j < 0 || j >= draft.ex.length) return; [draft.ex[i], draft.ex[j]] = [draft.ex[j], draft.ex[i]]; return drawEditor(); }
   if (a.rm) { readEditor(); draft.ex.splice(+a.rm, 1); return drawEditor(); }
   if (a.ai) { const term = (a.ai === "picker" ? pq : q).trim(); if (a.ai === "picker") readEditor(); return findExercise(term, a.ai); }
+  if (a.addset) { const s0 = cur(), arr = s0.sets[a.addset]; const last = arr[arr.length - 1] || { reps: 8, kg: "" }; arr.push({ kg: "", reps: last.reps, ok: false }); touch(sid(TODAY, curT)); return renderHoje(); }
+  if (a.popset) { const s0 = cur(); s0.sets[a.popset].pop(); touch(sid(TODAY, curT)); return renderHoje(); }
   if (a.editw) return openWeightForm(a.editw);
   if (a.editbio) return openBioForm(a.editbio);
   if (a.delbio) return confirmBox("Excluir esta avaliação?", "Excluir", async () => { await delDoc("bio", bio, a.delbio, "b:"); closeSheet(); render(); });
@@ -1054,6 +1090,7 @@ document.addEventListener("click", async ev => {
     case "editprof": return openProfileForm(true);
     case "saveprof": {
       const d = pDraft; d.name = $("pnm").value.trim(); if (!d.name) return toast("Escreva um nome");
+      const np = $("ppin").value.trim(); if (np) { if (!/^\d{4,8}$/.test(np)) return toast("Use de 4 a 8 números na senha"); d.pin = await hashPin(d.id, np); try { localStorage.setItem(okKey(d.id), d.pin); } catch (e) {} }
       if (d.isNew && d.start === "modelo") d.treinos = template();
       if (d.isNew && d.start === "modelo5") d.treinos = template5();
       delete d.isNew; delete d.start; await saveProfile(d); closeSheet(); toast("Perfil salvo"); return choose(d.id);
@@ -1064,6 +1101,10 @@ document.addEventListener("click", async ev => {
       pid = null; closeSheet(); const n = Object.keys(profiles)[0]; n ? choose(n) : render();
     });
     case "import": return importOld();
+    case "unlock": return tryUnlock();
+    case "profs": return openProfiles();
+    case "nopin": { const p = P(); delete p.pin; await saveProfile(p); closeSheet(); toast("Senha removida"); return render(); }
+    case "logout": { try { localStorage.removeItem(okKey(pid)); } catch (e) {} closeSheet(); return render(); }
     case "use5": return confirmBox("Trocar as fichas de " + P().name + " pela divisão em 5 dias (A a E)?", "Trocar", async () => { const p = P(); p.treinos = template5(); await saveProfile(p); curT = null; closeSheet(); toast("Fichas trocadas"); render(); });
   }
 });
@@ -1075,7 +1116,7 @@ function openProfileFormKeep() {
   document.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x.dataset.col === keep.color));
   document.querySelectorAll("[data-start]").forEach(x => x.classList.toggle("on", x.dataset.start === keep.start));
 }
-document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheet(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheet(); if (ev.key === "Enter" && ev.target.id === "pinIn") tryUnlock(); });
 
 /* ---------- import from v1 ---------- */
 async function importOld() {
