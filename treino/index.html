@@ -69,6 +69,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-family:"Plus Jakarta Sans",Inter,sans-ser
 .chip span{font-size:12px;color:var(--mut);line-height:1.2;display:block;max-width:12ch}
 .chip.on{border-color:transparent;background:var(--grad);color:#1a1014}
 .chip.on span{color:#3b1d27}
+.chip span em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}.chip.on span em{color:#3b1d27}
 .chip .d{width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .hero{position:relative;border-radius:24px;padding:20px;background:var(--hero);border:1px solid var(--heroline);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:center}
 .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#e08a8f33,transparent 70%)}
@@ -343,7 +344,7 @@ LIB.b06 = { id: "b06", n: "Cadeira adutora", grp: "Quadríceps e panturrilha", i
 LIB.b07 = { id: "b07", n: "Cadeira abdutora", grp: "Posterior e glúteo", img: "img/ex04.jpg", link: "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent("cadeira abdutora execução"),
   p: ["Sente e ajuste os apoios do lado de fora dos joelhos, com as pernas fechadas.", "Abra as pernas o máximo que conseguir, empurrando com a lateral das coxas.", "Segure 1 segundo aberta.", "Volte fechando devagar."], d: "Inclinar o tronco um pouco para frente ativa mais o glúteo." };
 function template5() {
-  const T5 = [["A", "Quadríceps e panturrilha", [["b00"], ["b01"], ["b03"], ["b06"], ["b07"], ["b05"]]],
+  const T5 = [["A", "Quadríceps e panturrilha", [["b00"], ["b01"], ["b03", "última série: extensora do capeta"], ["b06"], ["b07"], ["b05"]]],
     ["B", "Posterior e glúteo", [["b10"], ["b02", "cada perna"], ["b11"], ["b12"]]],
     ["C", "Costas e bíceps", [["b20"], ["b21"], ["b22"], ["b23"], ["b24"], ["b25"]]],
     ["D", "Ombro e tríceps", [["b30"], ["b31"], ["b32"], ["b33"], ["b34"]]],
@@ -453,7 +454,7 @@ function renderHoje() {
   if (!ts.length) { v.innerHTML = `<div class="empty">Você ainda não tem fichas.<br><br><button class="cta" data-act="newficha" style="max-width:280px">Cadastrar ficha</button></div>`; return; }
   if (!curT || (!T(curT) && curT !== "W")) curT = suggested();
   const sug = suggested();
-  let html = `<div class="chips">${ts.map(t => { const d = anyDone(sessions[sid(TODAY, t.id)]); return `<button class="chip ${curT === t.id ? "on" : ""}" data-t="${esc(t.id)}"><b>${esc(t.l)}</b><span>${t.id === sug ? "Sugerido" : esc(t.t)}</span>${d ? '<i class="d"></i>' : ""}</button>`; }).join("")}<button class="chip ${curT === "W" ? "on" : ""}" data-t="W"><b>+</b><span>Só cardio</span></button></div>`;
+  let html = `<div class="chips">${ts.map(t => { const d = anyDone(sessions[sid(TODAY, t.id)]); return `<button class="chip ${curT === t.id ? "on" : ""}" data-t="${esc(t.id)}"><b>${esc(t.l)}</b><span>${esc(t.t)}${t.id === sug ? "<em>sugerido</em>" : ""}</span>${d ? '<i class="d"></i>' : ""}</button>`; }).join("")}<button class="chip ${curT === "W" ? "on" : ""}" data-t="W"><b>+</b><span>Só cardio</span></button></div>`;
   if (curT === "W") {
     const id = sid(TODAY, "W"); if (!sessions[id]) sessions[id] = { date: TODAY, tid: "W", tl: "+", tt: "Cardio", exs: [], sets: {}, cardio: { ok: false, min: 60 }, finished: false, updated: Date.now() };
     const s = sessions[id];
