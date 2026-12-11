@@ -451,7 +451,7 @@ function renderHoje() {
   const v = $("v-hoje");
   if (!P()) { v.innerHTML = `<div class="empty">Crie seu perfil para começar.<br><br><button class="cta" data-act="newprof" style="max-width:280px">Criar perfil</button></div>`; return; }
   const ts = treinos();
-  if (!ts.length) { v.innerHTML = `<div class="empty">Você ainda não tem fichas.<br><br><button class="cta" data-act="newficha" style="max-width:280px">Cadastrar ficha</button></div>`; return; }
+  if (!ts.length) { v.innerHTML = `<div class="empty">Você ainda não tem fichas. Monte a sua ou use uma ficha pronta.<br><br><button class="cta" data-act="newficha" style="max-width:280px">Montar minha ficha</button><br><button class="cta ghost" data-act="ready" style="max-width:280px">Usar uma ficha pronta</button></div>`; return; }
   if (!curT || (!T(curT) && curT !== "W")) curT = suggested();
   const sug = suggested();
   let html = `<div class="chips">${ts.map(t => { const d = anyDone(sessions[sid(TODAY, t.id)]); return `<button class="chip ${curT === t.id ? "on" : ""}" data-t="${esc(t.id)}"><b>${esc(t.l)}</b><span>${esc(t.t)}${t.id === sug ? "<em>sugerido</em>" : ""}</span>${d ? '<i class="d"></i>' : ""}</button>`; }).join("")}<button class="chip ${curT === "W" ? "on" : ""}" data-t="W"><b>+</b><span>Só cardio</span></button></div>`;
@@ -483,13 +483,30 @@ function cardioHTML(s, a, b) {
   return `<div class="cardio"><div class="tt"><h3>${a}</h3><div class="sr">${b}</div></div><input inputmode="numeric" data-k="cardio.min" value="${esc(s.cardio.min)}" aria-label="Minutos"><span class="mut">min</span><button class="ck ${s.cardio.ok ? "on" : ""}" data-ck="cardio" aria-label="Cardio feito">${CK}</button></div>`;
 }
 
+/* ---------- fichas prontas ---------- */
+const READY = [
+  { k: "d5", n: "Ficha Dani – 5 dias", d: "A Quadríceps · B Posterior e glúteo · C Costas e bíceps · D Ombro e tríceps · E Glúteo e abdômen", f: () => template5() },
+  { k: "d4", n: "Ficha Dani – 4 dias", d: "A Quadríceps · B Posterior e glúteo · C Costas e bíceps · D Ombro, tríceps e abdômen", f: () => template() }
+];
+function openReady() {
+  sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>Fichas prontas</h3>
+    <p class="mut" style="margin-top:-6px">Fichas montadas para a Dani. Você pode usar e depois ajustar do seu jeito em Fichas → Editar.</p>
+    <div class="plist">${READY.map(r => `<button class="pr" data-ready="${r.k}"><span style="flex:1"><b style="display:block">${esc(r.n)}</b><span class="mut" style="font-size:13px">${esc(r.d)}</span></span></button>`).join("")}</div>`);
+}
+function applyReady(k) {
+  const r = READY.find(x => x.k === k); if (!r) return;
+  const go = async () => { const p = P(); p.treinos = r.f(); p.readyFrom = r.n; await saveProfile(p); curT = null; closeSheet(); toast(r.n + " aplicada"); render(); };
+  if (treinos().length) confirmBox("Trocar suas fichas atuais pela " + r.n + "?", "Trocar", go); else go();
+}
+
 /* ---------- fichas ---------- */
 function renderFichas() {
   const v = $("v-fichas");
   if (!P()) { v.innerHTML = `<div class="empty">Crie um perfil primeiro.<br><br><button class="cta" data-act="newprof" style="max-width:280px">Criar perfil</button></div>`; return; }
   v.innerHTML = treinos().map(t => `<div class="ficha"><div class="hd"><div class="lt">${esc(t.l)}</div><div><h3>${esc(t.t)}</h3><div class="sm">${t.ex.length} exercícios · cardio ${esc(t.cardio || 0)} min</div></div><button class="ed" data-edit="${esc(t.id)}">Editar</button></div>
     <ol>${t.ex.map(x => `<li><span>${esc(ex(x.e).n)}${x.x ? ` <small class="mut">(${esc(x.x)})</small>` : ""}</span><b>${x.s}x${x.r}</b></li>`).join("")}</ol></div>`).join("") +
-    `<button class="cta" data-act="newficha">Cadastrar nova ficha</button>`;
+    (treinos().length ? "" : `<div class="empty" style="margin-bottom:12px">Nenhuma ficha ainda. Monte a sua do seu jeito ou comece por uma ficha pronta.</div>`) +
+    `<button class="cta" data-act="newficha">Cadastrar nova ficha</button><button class="cta ghost" data-act="ready">Usar uma ficha pronta</button>`;
 }
 let draft = null;
 function openEditor(tid) {
@@ -943,20 +960,20 @@ function openProfiles() {
     <div class="plist">${list.map(p => `<button class="pr ${p.id === pid ? "on" : ""}" data-prof="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><b>${esc(p.name)}</b><span class="mut" style="font-size:13px">${p.pin ? "com senha · " : ""}${(p.treinos || []).length} fichas</span></button>`).join("") || '<p class="mut">Nenhum perfil ainda.</p>'}</div>
     <button class="cta" data-act="newprof">+ Novo perfil</button>
     ${P() && unlocked(pid) && P().pin ? `<button class="btn" style="width:100%;margin-bottom:10px" data-act="logout">Sair do perfil ${esc(P().name)} neste aparelho</button>` : ""}
-    ${P() && unlocked(pid) ? `<div class="row2"><button class="btn" data-act="editprof">Editar ${esc(P().name)}</button><button class="btn" data-act="import">Trazer treinos já marcados</button></div><button class="btn" style="width:100%;margin-top:10px" data-act="use5">Trocar minhas fichas pela divisão em 5 dias</button>` : ""}
+    ${P() && unlocked(pid) ? `<div class="row2"><button class="btn" data-act="editprof">Editar ${esc(P().name)}</button><button class="btn" data-act="import">Trazer treinos já marcados</button></div><button class="btn" style="width:100%;margin-top:10px" data-act="use5">Usar a Ficha Dani – 5 dias</button>` : ""}
     <label class="lab">Aparência</label><div class="opt">${[["light","Claro"],["dark","Escuro"],["auto","Automático"]].map(([k,l]) => `<button data-mode="${k}" class="${theme === k ? "on" : ""}">${l}</button>`).join("")}</div>
     <p class="note" style="margin-top:14px">${STANDALONE ? "Os treinos ficam salvos neste celular." : "Quem tem acesso ao app vê todos os perfis. Cada pessoa escolhe o seu."}</p>`);
 }
 let pDraft = null;
 function openProfileForm(edit) {
-  pDraft = edit ? JSON.parse(JSON.stringify(P())) : { id: "p" + uidGen(), name: "", color: COLORS[Object.keys(profiles).length % COLORS.length], treinos: [], created: Date.now(), start: "modelo", isNew: true };
+  pDraft = edit ? JSON.parse(JSON.stringify(P())) : { id: "p" + uidGen(), name: "", color: COLORS[Object.keys(profiles).length % COLORS.length], treinos: [], created: Date.now(), start: "vazio", isNew: true };
   const d = pDraft;
   sheet(`<div class="grab"></div><button class="x" data-act="close" aria-label="Fechar">×</button><h3>${d.isNew ? "Novo perfil" : "Editar perfil"}</h3>
     <label class="lab" for="pnm">Nome</label><input class="inp" id="pnm" value="${esc(d.name)}" placeholder="Ex.: Dani">
     ${GHMODE ? "" : `<label class="lab" for="ppin">${d.pin ? "Trocar senha (deixe vazio para manter)" : "Senha (opcional, só números)"}</label><input class="inp" id="ppin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Ex.: 4 números">
     ${d.pin ? `<button class="btn" style="width:100%;margin-top:8px" data-act="nopin">Remover senha</button>` : ""}`}
     <label class="lab">Cor</label><div class="colors">${COLORS.map(c => `<button data-col="${c}" class="${c === d.color ? "on" : ""}" style="background:${c}" aria-label="Cor"></button>`).join("")}</div>
-    ${d.isNew ? `<label class="lab">Começar com</label><div class="opt"><button data-start="modelo5" class="${d.start === "modelo5" ? "on" : ""}">5 dias (A a E)</button><button data-start="modelo" class="${d.start === "modelo" ? "on" : ""}">4 dias (A a D)</button><button data-start="vazio" class="${d.start === "vazio" ? "on" : ""}">Sem fichas</button></div>` : ""}
+    ${d.isNew ? `<label class="lab">Fichas</label><div class="opt"><button data-start="modelo5" class="${d.start === "modelo5" ? "on" : ""}">Ficha Dani – 5 dias</button><button data-start="modelo" class="${d.start === "modelo" ? "on" : ""}">Ficha Dani – 4 dias</button><button data-start="vazio" class="${d.start === "vazio" ? "on" : ""}">Montar a minha</button></div>` : ""}
     <div class="row2">${d.isNew || GHMODE ? "" : '<button class="btn dan" data-act="delprof">Excluir perfil</button>'}<button class="btn pri" data-act="saveprof">Salvar</button></div>`);
 }
 function confirmBox(msg, yes, fn) {
@@ -1073,6 +1090,7 @@ document.addEventListener("click", async ev => {
   if (a.rpsave) return resetPass(a.rpsave);
   if (a.npstart) { npStart = a.npstart; document.querySelectorAll("[data-npstart]").forEach(x => x.classList.toggle("on", x === b)); return; }
   if (a.prem) { const u = G.cofre.users[a.prem]; return confirmBox("Remover " + u.name + "?", "Remover", async () => { delete G.cofre.users[a.prem]; G.cofre.removed = [...(G.cofre.removed || []), a.prem]; if (await saveCofre()) { delete G.cofre.removed; openPeople(); } }); }
+  if (a.ready) return applyReady(a.ready);
   if (a.editw) return openWeightForm(a.editw);
   if (a.editbio) return openBioForm(a.editbio);
   if (a.delbio) return confirmBox("Excluir esta avaliação?", "Excluir", async () => { await delDoc("bio", bio, a.delbio, "b:"); closeSheet(); render(); });
@@ -1090,6 +1108,7 @@ document.addEventListener("click", async ev => {
   switch (a.act) {
     case "close": return closeSheet();
     case "repick": return drawPicker();
+    case "ready": return openReady();
     case "addw": return openWeightForm(null);
     case "addbio": return openBioForm(null);
     case "biolist": return openBioList();
@@ -1257,7 +1276,7 @@ function gateSignup(msg) {
     `<label class="lab" for="su_n">Seu nome</label><input class="inp" id="su_n" autocomplete="given-name">
     <label class="lab" for="su_p">Crie sua senha</label><input class="inp" id="su_p" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
     <label class="lab" for="su_p2">Repita a senha</label><input class="inp" id="su_p2" type="password" autocomplete="new-password">
-    <label class="lab">Começar com</label><div class="opt"><button data-sustart="5" class="${suStart === "5" ? "on" : ""}">5 dias (A a E)</button><button data-sustart="4" class="${suStart === "4" ? "on" : ""}">4 dias (A a D)</button><button data-sustart="0" class="${suStart === "0" ? "on" : ""}">Sem fichas</button></div>
+    <p class="note" style="text-align:left">Depois de entrar, você monta a sua ficha em Fichas.</p>
     <button class="cta" data-gsudo="1" style="margin-top:14px">Criar e entrar</button><button class="cta ghost" data-gback="1">Voltar</button>`);
 }
 async function ghSignup() {
@@ -1273,7 +1292,7 @@ async function ghSignup() {
     const id = "u" + uidGen(), salt = rnd(16), color = COLORS[(Object.keys(G.cofre.users).length + 1) % COLORS.length];
     G.cofre.users[id] = { name, color, admin: false, salt, wdk: await enc(await kdf(pw, salt), { k: dk.raw }), created: Date.now(), changed: Date.now() };
     if (!(await saveCofre())) throw new Error("Não consegui salvar o perfil.");
-    const data = { profile: { id, name, color, treinos: suStart === "5" ? template5() : suStart === "4" ? template() : [], created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
+    const data = { profile: { id, name, color, treinos: [], tplReset: true, created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
     await ghPut(fileOf(id), await enc(G.DK, data), null, "Novo perfil: " + name);
     saveSess(id); await afterUnlock(id); toast("Bem-vindo(a), " + name + "!");
   } catch (e) { G.DK = null; G.token = null; gateSignup(e.message || "Não consegui criar o perfil."); }
@@ -1314,8 +1333,10 @@ async function afterUnlock(id) {
   G.token = await getToken(); G.me = id;
   const f = await ghGet(fileOf(id), true);
   if (f) { G.data = await dec(G.DK, f.obj); G.sha = f.sha; }
-  else { const u = G.cofre.users[id]; G.data = { profile: { id, name: u.name, color: u.color, treinos: template5(), created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} }; G.sha = null; G.dirty = true; }
+  else { const u = G.cofre.users[id]; G.data = { profile: { id, name: u.name, color: u.color, treinos: u.admin ? template5() : [], tplReset: true, created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} }; G.sha = null; G.dirty = true; }
   ["sessions", "weights", "bio"].forEach(k => G.data[k] = G.data[k] || {});
+  { const u = G.cofre.users[id], pr = G.data.profile; const same = t => JSON.stringify(t) === JSON.stringify(pr.treinos);
+    if (u && !u.admin && !pr.tplReset && (same(template5()) || same(template()))) { pr.treinos = []; pr.tplReset = true; pr.updated = Date.now(); G.dirty = true; setTimeout(() => toast("Suas fichas estão prontas para você montar"), 900); } }
   try { const l = await ghGet("biblioteca.json", true); if (l) { G.libSha = l.sha; try { G.lib = (await dec(await appKey(), l.obj)).exercises || {}; } catch (e) { if (G.K) { G.lib = (await dec(G.K, l.obj)).exercises || {}; G.libDirty = true; } } } } catch (e) {}
   if (G.K && !G.cofre.pub) { try { G.cofre.pub = { token: await enc(await appKey(), { t: G.token }) }; G.cofre.pubAt = Date.now(); await saveCofre(); } catch (e) {} }
   pid = id; try { localStorage.setItem("meutreino.pid", id); } catch (e) {}
@@ -1445,7 +1466,7 @@ function openPeople() {
     <h3 style="font-size:18px;margin-top:18px">Adicionar pessoa</h3>
     <label class="lab" for="np_n">Nome</label><input class="inp" id="np_n" placeholder="Ex.: Mozi">
     <label class="lab" for="np_p">Senha inicial</label><input class="inp" id="np_p" placeholder="Ex.: 102030" autocomplete="off">
-    <label class="lab">Começar com</label><div class="opt"><button data-npstart="5" class="on">5 dias (A a E)</button><button data-npstart="4">4 dias (A a D)</button><button data-npstart="0">Sem fichas</button></div>
+
     <label class="gchk"><input type="checkbox" id="np_a"> Também é administradora/administrador</label>
     <button class="cta" data-act="addperson">Adicionar</button>
     <p class="note">Qualquer pessoa também pode criar o próprio perfil na tela de entrada, em "Criar meu perfil". Cada um guarda a própria senha: os dados ficam trancados com ela.</p>`);
@@ -1458,7 +1479,7 @@ async function addPerson() {
   const color = COLORS[(Object.keys(G.cofre.users).length + 1) % COLORS.length];
   G.cofre.users[id] = { name, color, admin: false, salt, wdk: await enc(await kdf(pw, salt), { k: dk.raw }), created: Date.now(), changed: Date.now() };
   if (!(await saveCofre())) return;
-  const data = { profile: { id, name, color, treinos: npStart === "5" ? template5() : npStart === "4" ? template() : [], created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
+  const data = { profile: { id, name, color, treinos: [], tplReset: true, created: Date.now(), updated: Date.now() }, sessions: {}, weights: {}, bio: {} };
   try { await ghPut(fileOf(id), await enc(dk.k, data), null, "Novo perfil: " + name); } catch (e) {}
   toast(name + " adicionado"); openPeople();
 }
@@ -1484,7 +1505,7 @@ function openGhProfile() {
       <button class="pr" data-act="editprof"><b>Editar nome e cor</b></button>
       <button class="pr" data-gpass="1"><b>Trocar minha senha</b></button>
       ${isAdmin() ? `<button class="pr" data-act="people"><b>Pessoas</b><span class="mut" style="font-size:13px">${Object.keys(G.cofre.users).length} perfis</span></button>` : ""}
-      <button class="pr" data-act="use5"><b>Trocar minhas fichas pela divisão em 5 dias</b></button>
+      <button class="pr" data-act="ready"><b>Usar uma ficha pronta</b></button>
       ${legacyFor(u.name) ? `<button class="pr" data-act="legacy"><b>Trazer treinos salvos só neste aparelho</b></button>` : ""}
     </div>
     <label class="lab">Aparência</label><div class="opt">${[["light", "Claro"], ["dark", "Escuro"], ["auto", "Automático"]].map(([k, l]) => `<button data-mode="${k}" class="${theme === k ? "on" : ""}">${l}</button>`).join("")}</div>
